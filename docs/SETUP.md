@@ -66,12 +66,19 @@ node scripts/gmail-auth.js   # opens consent URL, prints GMAIL_REFRESH_TOKEN
 
 The vacation window is set **early** (Friday noon) with explicit start/end times — Google enforces it server-side, so nothing breaks if a later run fails.
 
-## 5. Linear (Shabbat blocking, digest)
+## 5. Built-in issue tracker
 
-1. Linear → Settings → Security & access → **Personal API keys** → create one; put it in `LINEAR_API_KEY`.
-2. One manual step (Linear has no API for personal notification rules): Settings → Notifications → mute the `Shabbat` label. The agent creates the label on first run.
+The agent ships its own tracker — a Notion `Issues` database (see [`config/notion-schema.json`](../config/notion-schema.json)), fully independent of any employer tooling. Create the database, share it with your integration, and set `NOTION_DB_ISSUES`.
 
-Friday's run labels your open issues and records their IDs in Notion `Away Status`; Saturday's run removes the label from exactly those issues.
+Use it from the terminal:
+
+```bash
+node src/index.js issues                                        # list open, by priority
+node src/index.js issues --add "Fix webhook TLS" --priority P1 --labels "infra"
+node src/index.js issues --done "webhook"                       # complete by title match
+```
+
+…or edit the database directly in Notion on any device. The agent touches it twice a week: Friday's shutdown snapshots what's open into `Away Status`, and Sunday's digest lists what was created or updated during Shabbat (P0s float to "Needs attention"). It never pushes notifications, so there's nothing to mute on Friday — quiet by construction.
 
 ## 6. GitHub Actions
 
@@ -81,8 +88,8 @@ Friday's run labels your open issues and records their IDs in Notion `Away Statu
 4. Schedules (GitHub cron is **UTC**; Israel is UTC+3 summer / UTC+2 winter):
    - `meal-plan-trigger.yml` — Tue 07:00 UTC (10:00 IDT)
    - `prep-reminders-trigger.yml` — every 15 min Friday 05:00–17:00 UTC; self-gating, only the four real slots fire. The noon slot also sets the Gmail vacation window.
-   - `shutdown-trigger.yml` — every 15 min Friday; fires once at candles − 2h (Linear labeling, Away Status record)
-   - `reopen-trigger.yml` — every 15 min Saturday evening; fires once at Havdalah + 15 (Gmail unset, Linear restore, message queue)
+   - `shutdown-trigger.yml` — every 15 min Thu+Fri; fires once at candles − 2h (open-issues snapshot, Away Status record)
+   - `reopen-trigger.yml` — every 15 min Saturday evening; fires once at Havdalah + 15 (Gmail unset, message queue)
    - `digest-trigger.yml` — Sun 05:30 UTC (08:30 IDT)
 5. Test manually first: Actions tab → pick a workflow → Run workflow (Phase 2 workflows accept a `force` input to skip the time gate; everything respects the `DRY_RUN` variable).
 

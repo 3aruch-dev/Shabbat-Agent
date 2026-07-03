@@ -2,8 +2,8 @@
  * Post-Shabbat digest — Sunday 08:30 Israel time (Phase 2).
  *
  * Collection window: [last Friday's candle lighting, now). Aggregates
- * unread Gmail + Linear updates, floats urgent items to the top,
- * stores the digest in Notion, and sends it via WhatsApp.
+ * unread Gmail + built-in tracker updates, floats urgent items to the
+ * top, stores the digest in Notion, and sends it via WhatsApp.
  *
  * Partial-failure policy (PHASE2-DESIGN.md §3.4): if a source fails,
  * the digest still goes out with that section marked failed — a
@@ -26,19 +26,19 @@ export function isUrgent(text = '') {
  *
  * @param {object} opts
  * @param {array}  opts.emails   [{from, subject}]
- * @param {array}  opts.linearUpdates  [{identifier, title, state, lastComment}]
- * @param {string|null} opts.emailError / opts.linearError  section failure notes
+ * @param {array}  opts.issueUpdates  [{title, status, priority, labels, isNew}]
+ * @param {string|null} opts.emailError / opts.issuesError  section failure notes
  * @param {string} opts.weekLabel
  * @param {number} [opts.maxItems=5]  per section
  */
-export function formatDigest({ emails = [], linearUpdates = [], emailError, linearError, weekLabel, maxItems = 5 }) {
+export function formatDigest({ emails = [], issueUpdates = [], emailError, issuesError, weekLabel, maxItems = 5 }) {
   const lines = [`📋 *Shabbat Digest — ${weekLabel}*`, ''];
 
   const urgent = [
     ...emails.filter((e) => isUrgent(`${e.subject} ${e.from}`)).map((e) => `📧 ${e.subject}`),
-    ...linearUpdates
-      .filter((l) => isUrgent(`${l.title} ${l.lastComment?.body || ''}`))
-      .map((l) => `⚙️ ${l.identifier}: ${l.title}`),
+    ...issueUpdates
+      .filter((i) => i.priority === 'P0' || isUrgent(`${i.title} ${(i.labels || []).join(' ')}`))
+      .map((i) => `🎯 [${i.priority}] ${i.title}`),
   ];
   if (urgent.length) {
     lines.push('*⚠️ Needs attention*', ...urgent.map((u) => `• ${u}`), '');
@@ -57,17 +57,16 @@ export function formatDigest({ emails = [], linearUpdates = [], emailError, line
     if (emails.length > maxItems) lines.push(`• …and ${emails.length - maxItems} more`);
   }
 
-  lines.push('', `*⚙️ Linear* (${linearUpdates.length} updated)`);
-  if (linearError) {
-    lines.push(`⚠️ Linear fetch failed — check app manually (${linearError})`);
-  } else if (!linearUpdates.length) {
+  lines.push('', `*🎯 Issues* (${issueUpdates.length} updated)`);
+  if (issuesError) {
+    lines.push(`⚠️ Tracker fetch failed — check Notion manually (${issuesError})`);
+  } else if (!issueUpdates.length) {
     lines.push('• No updates');
   } else {
-    for (const l of linearUpdates.slice(0, maxItems)) {
-      const comment = l.lastComment ? ` — ${l.lastComment.author} commented` : '';
-      lines.push(`• ${l.identifier}: ${l.title}${comment}`);
+    for (const i of issueUpdates.slice(0, maxItems)) {
+      lines.push(`• [${i.priority}] ${i.title} — ${i.status}${i.isNew ? ' (new)' : ''}`);
     }
-    if (linearUpdates.length > maxItems) lines.push(`• …and ${linearUpdates.length - maxItems} more`);
+    if (issueUpdates.length > maxItems) lines.push(`• …and ${issueUpdates.length - maxItems} more`);
   }
 
   lines.push('', 'Shavua Tov! 🌅');
@@ -75,7 +74,7 @@ export function formatDigest({ emails = [], linearUpdates = [], emailError, line
 }
 
 export async function run(ctx) {
-  const { config, gmail, linear, notion, messenger, now } = ctx;
+  const { config, gmail, issues, notion, messenger, now } = ctx;
   const tz = config.location.timezone;
 
   // Last week's Shabbat window (ctx.times already points at NEXT Friday)
@@ -100,20 +99,20 @@ export async function run(ctx) {
     console.error(`[digest] Gmail fetch failed: ${err.message}`);
   }
 
-  let linearUpdates = [];
-  let linearError = null;
+  let issueUpdates = [];
+  let issuesError = null;
   try {
-    linearUpdates = await linear.updatesSince(since);
+    issueUpdates = await issues.updatesSince(since);
   } catch (err) {
-    linearError = err.message;
-    console.error(`[digest] Linear fetch failed: ${err.message}`);
+    issuesError = err.message;
+    console.error(`[digest] tracker fetch failed: ${err.message}`);
   }
 
   const digest = formatDigest({
     emails,
-    linearUpdates,
+    issueUpdates,
     emailError,
-    linearError,
+    issuesError,
     weekLabel,
     maxItems: config.defaults.digestMaxItems,
   });
@@ -122,7 +121,7 @@ export async function run(ctx) {
   await notion.createPage(config.notion.databases.digests, {
     Week: prop.title(`Digest ${isoDate(since, tz)}`),
     'Emails Received': prop.number(emails.length),
-    'Linear Updates': prop.number(linearUpdates.length),
+    'Issue Updates': prop.number(issueUpdates.length),
     'Urgent Items Flagged?': prop.checkbox(digest.includes('Needs attention')),
     Content: prop.richText(digest.slice(0, 1900)),
   });
@@ -133,11 +132,11 @@ export async function run(ctx) {
     {
       whatsapp: digest.slice(0, 1500),
       sms: smsTruncate(
-        `Shabbat digest: ${emails.length} unread emails, ${linearUpdates.length} Linear updates. Full digest in Notion.`
+        `Shabbat digest: ${emails.length} unread emails, ${issueUpdates.length} issue updates. Full digest in Notion.`
       ),
     }
   );
 
-  console.log(`[digest] sent — ${emails.length} emails, ${linearUpdates.length} Linear updates`);
-  return { emails: emails.length, linearUpdates: linearUpdates.length, emailError, linearError };
+  console.log(`[digest] sent — ${emails.length} emails, ${issueUpdates.length} issue updates`);
+  return { emails: emails.length, issueUpdates: issueUpdates.length, emailError, issuesError };
 }

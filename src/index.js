@@ -40,6 +40,7 @@ import * as digestGenerator from './workflows/digest-generator.js';
 import * as rsvpSummary from './workflows/rsvp-summary.js';
 import * as parshaSummary from './workflows/parsha-summary.js';
 import * as analytics from './workflows/analytics.js';
+import * as issuesCli from './workflows/issues.js';
 
 const WORKFLOWS = {
   'meal-planning': mealPlanning,
@@ -49,6 +50,7 @@ const WORKFLOWS = {
   'rsvp-summary': rsvpSummary,
   parsha: parshaSummary,
   analytics,
+  issues: issuesCli,
   'digital-shutdown': digitalShutdown,
   'message-queue': messageQueue,
   digest: digestGenerator,
@@ -156,6 +158,11 @@ async function main() {
     force: opts.force, // prep-reminders: slot name; shutdown/queue: boolean
     from: typeof opts.from === 'string' ? opts.from : undefined,
     body: typeof opts.body === 'string' ? opts.body : undefined,
+    add: typeof opts.add === 'string' ? opts.add : undefined,
+    done: typeof opts.done === 'string' ? opts.done : undefined,
+    priority: typeof opts.priority === 'string' ? opts.priority : undefined,
+    labels: typeof opts.labels === 'string' ? opts.labels.split(',').map((s) => s.trim()) : undefined,
+    notes: typeof opts.notes === 'string' ? opts.notes : undefined,
   });
 }
 

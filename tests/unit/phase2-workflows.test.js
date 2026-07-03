@@ -14,7 +14,7 @@ const TIMES = {
 
 /** Minimal fake context with call recording. */
 function fakeCtx({ now, queueItems = [], awayRows = [] } = {}) {
-  const calls = { gmail: [], linear: [], notion: [], messenger: [] };
+  const calls = { gmail: [], issues: [], notion: [], messenger: [] };
   return {
     calls,
     config: {
@@ -31,12 +31,15 @@ function fakeCtx({ now, queueItems = [], awayRows = [] } = {}) {
       clearVacation: async () => calls.gmail.push(['clearVacation']),
       sendEmail: async (o) => calls.gmail.push(['sendEmail', o]),
     },
-    linear: {
-      blockForShabbat: async () => {
-        calls.linear.push(['block']);
-        return { issueIds: ['i1', 'i2'], labelId: 'l1', issues: [] };
+    issues: {
+      listOpen: async () => {
+        calls.issues.push(['listOpen']);
+        return [
+          { id: 'i1', title: 'Fix webhook TLS', priority: 'P1' },
+          { id: 'i2', title: 'Seed recipes', priority: 'P2' },
+        ];
       },
-      restoreAfterShabbat: async (ids, labelId) => calls.linear.push(['restore', ids, labelId]),
+      updatesSince: async () => [],
     },
     notion: {
       configured: true,
@@ -66,7 +69,7 @@ test('shutdown runs when candles-120 falls in the window', async () => {
   // candles 19:31 IDT → anchor 17:31 IDT = 14:31 UTC
   const ctx = fakeCtx({ now: new Date('2026-07-10T14:30:00Z') });
   const result = await runShutdown(ctx, {});
-  assert.deepEqual(result.issueIds, ['i1', 'i2']);
+  assert.equal(result.openIssues.length, 2);
 
   const [, vacation] = ctx.calls.gmail.find(([op]) => op === 'setVacation');
   assert.equal(vacation.start.getTime(), TIMES.candleLighting.getTime());
@@ -74,8 +77,9 @@ test('shutdown runs when candles-120 falls in the window', async () => {
 
   const [, db, props] = ctx.calls.notion.find(([op]) => op === 'create');
   assert.equal(db, 'db-away');
-  const recorded = JSON.parse(props['Linear Issue IDs'].rich_text[0].text.content);
-  assert.deepEqual(recorded, { issueIds: ['i1', 'i2'], labelId: 'l1' });
+  assert.equal(props['Open Issues Count'].number, 2);
+  const snapshot = JSON.parse(props['Open Issues Snapshot'].rich_text[0].text.content);
+  assert.deepEqual(snapshot[0], { id: 'i1', title: 'Fix webhook TLS', priority: 'P1' });
 });
 
 test('shutdown --force overrides the gate', async () => {
@@ -98,11 +102,10 @@ function queueItem(id, type, recipient, content, status = 'Queued') {
   };
 }
 
-function awayRow(id, payload) {
+function awayRow(id) {
   return {
     id,
     properties: {
-      'Linear Issue IDs': { rich_text: [{ plain_text: JSON.stringify(payload) }] },
       'Away Set?': { checkbox: true },
     },
   };
@@ -114,7 +117,7 @@ test('reopen skips before havdalah+15', async () => {
   assert.equal(result.skipped, true);
 });
 
-test('reopen clears Gmail, restores Linear, sends and marks queue items', async () => {
+test('reopen clears Gmail, closes Away Status, sends and marks queue items', async () => {
   // havdalah+15 = 20:46 IDT = 17:46 UTC
   const ctx = fakeCtx({
     now: new Date('2026-07-11T17:45:00Z'),
@@ -122,13 +125,12 @@ test('reopen clears Gmail, restores Linear, sends and marks queue items', async 
       queueItem('q1', 'Email', 'team@x.co | Weekly update', 'We shipped it.'),
       queueItem('q2', 'WhatsApp', '+972500000009', 'Shavua tov!'),
     ],
-    awayRows: [awayRow('a1', { issueIds: ['i1', 'i2'], labelId: 'l1' })],
+    awayRows: [awayRow('a1')],
   });
 
   const result = await runQueue(ctx, {});
   assert.equal(result.sent, 2);
   assert.equal(result.failed, 0);
-  assert.equal(result.restored, 2);
   assert.equal(ctx.messenger.allowDuringShabbat, true);
 
   assert.ok(ctx.calls.gmail.some(([op]) => op === 'clearVacation'));
@@ -179,21 +181,23 @@ test('formatDigest floats urgent items and truncates sections', () => {
     { from: 'AWS <no@aws>', subject: 'ALERT: S3 error rate' },
     ...Array.from({ length: 7 }, (_, i) => ({ from: `p${i}@x.co`, subject: `News ${i}` })),
   ];
-  const linearUpdates = [
-    { identifier: 'LIN-1', title: 'NAT review', state: 'Todo', lastComment: { author: 'Alex', body: 'ping' } },
+  const issueUpdates = [
+    { title: 'Fix webhook TLS', status: 'In Progress', priority: 'P0', labels: [], isNew: true },
+    { title: 'Seed recipes', status: 'Open', priority: 'P2', labels: [], isNew: false },
   ];
-  const digest = formatDigest({ emails, linearUpdates, weekLabel: 'Friday, July 10', maxItems: 5 });
+  const digest = formatDigest({ emails, issueUpdates, weekLabel: 'Friday, July 10', maxItems: 5 });
 
   assert.ok(digest.indexOf('Needs attention') < digest.indexOf('*📧 Email*'));
   assert.ok(digest.includes('ALERT: S3 error rate'));
+  assert.ok(digest.includes('[P0] Fix webhook TLS')); // P0 floats to Needs attention
   assert.ok(digest.includes('…and 3 more')); // 8 emails, 5 shown
-  assert.ok(digest.includes('LIN-1: NAT review — Alex commented'));
+  assert.ok(digest.includes('Fix webhook TLS — In Progress (new)'));
 });
 
 test('formatDigest reports per-source failures instead of dying', () => {
   const digest = formatDigest({
     emails: [],
-    linearUpdates: [],
+    issueUpdates: [],
     emailError: 'token expired',
     weekLabel: 'Friday, July 10',
   });

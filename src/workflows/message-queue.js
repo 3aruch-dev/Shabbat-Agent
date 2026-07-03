@@ -8,11 +8,13 @@
  * Steps:
  *   1. Clear the Gmail vacation responder (belt-and-braces — its
  *      endTime already expired it)
- *   2. Restore Linear: remove the Shabbat label from the exact issue
- *      IDs recorded Friday in Away Status
+ *   2. Deactivate the Away Status row recorded on Friday
  *   3. Process the Notion Message Queue: send every item with
  *      Status = Queued, staggered, marking Sent / Failed per item
  *      (at-least-once semantics — see PHASE2-DESIGN.md §3.3)
+ *
+ * (The built-in issue tracker needs no restore step — it never pushes
+ * notifications, so nothing was muted.)
  */
 import { isWithinWindow } from '../utils/time-helpers.js';
 import { shabbatWindow } from '../utils/shabbat-guard.js';
@@ -20,12 +22,12 @@ import { prop, read } from '../api/notion.js';
 
 const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Restore Linear state recorded by Friday's shutdown run. */
-async function restoreLinear(ctx) {
-  const { config, notion, linear } = ctx;
+/** Deactivate the Away Status row recorded by Friday's shutdown run. */
+async function closeAwayStatus(ctx) {
+  const { config, notion } = ctx;
   if (!notion.configured || !config.notion.databases.awayStatus) {
-    console.log('[message-queue] no Away Status DB — skipping Linear restore');
-    return { restored: 0 };
+    console.log('[message-queue] no Away Status DB — nothing to deactivate');
+    return { deactivated: false };
   }
   const rows = await notion.queryDatabase(config.notion.databases.awayStatus, {
     filter: { property: 'Away Set?', checkbox: { equals: true } },
@@ -33,23 +35,11 @@ async function restoreLinear(ctx) {
   });
   const latest = rows[0];
   if (!latest) {
-    console.log('[message-queue] no active Away Status row — nothing to restore');
-    return { restored: 0 };
+    console.log('[message-queue] no active Away Status row');
+    return { deactivated: false };
   }
-  let payload = { issueIds: [], labelId: null };
-  try {
-    payload = JSON.parse(read.richText(latest, 'Linear Issue IDs') || '{}');
-  } catch {
-    console.warn('[message-queue] could not parse Linear Issue IDs — skipping restore');
-  }
-  if (payload.issueIds?.length && payload.labelId) {
-    await ctx.linear.restoreAfterShabbat(payload.issueIds, payload.labelId);
-  }
-  await notion.updatePage(latest.id, {
-    'Away Set?': prop.checkbox(false),
-    'Linear Blocked?': prop.checkbox(false),
-  });
-  return { restored: payload.issueIds?.length || 0 };
+  await notion.updatePage(latest.id, { 'Away Set?': prop.checkbox(false) });
+  return { deactivated: true };
 }
 
 /** Send one queue item via its type-specific channel. */
@@ -91,8 +81,8 @@ export async function run(ctx, { force } = {}) {
   // 1. Gmail unset (already expired via endTime; this is belt-and-braces)
   await gmail.clearVacation();
 
-  // 2. Linear restore
-  const { restored } = await restoreLinear(ctx);
+  // 2. Close the Away Status record
+  await closeAwayStatus(ctx);
 
   // 3. Queue processing
   const queueDb = config.notion.databases.messageQueue;
@@ -135,8 +125,6 @@ export async function run(ctx, { force } = {}) {
     }
   }
 
-  console.log(
-    `[message-queue] done — ${results.sent} sent, ${results.failed} failed, ${restored} Linear issues restored`
-  );
-  return { ...results, restored };
+  console.log(`[message-queue] done — ${results.sent} sent, ${results.failed} failed`);
+  return results;
 }

@@ -10,7 +10,7 @@ import { fetchShabbatTimes } from './api/hebcal.js';
 import { createMessenger } from './api/twilio.js';
 import { createNotionClient } from './api/notion.js';
 import { createGmailClient } from './api/gmail.js';
-import { createLinearClient } from './api/linear.js';
+import { createIssuesTracker } from './api/issues.js';
 
 export async function buildContext({ dryRun } = {}) {
   const config = getConfig();
@@ -23,13 +23,14 @@ export async function buildContext({ dryRun } = {}) {
     candleLightingMins: config.location.candleLightingMins,
   });
 
+  const notion = createNotionClient(config);
   return {
     config,
     times,
     messenger: createMessenger(config, times),
-    notion: createNotionClient(config),
+    notion,
     gmail: createGmailClient(config),
-    linear: createLinearClient(config),
+    issues: createIssuesTracker(config, notion),
     now: new Date(),
   };
 }

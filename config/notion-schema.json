@@ -93,14 +93,25 @@
         "Source Links": "url"
       }
     },
+    "Issues": {
+      "envVar": "NOTION_DB_ISSUES",
+      "$comment": "Built-in personal issue tracker — CLI: node src/index.js issues [--add|--done]",
+      "properties": {
+        "Title": "title",
+        "Status": { "type": "select", "options": ["Open", "In Progress", "Blocked", "Done", "Dropped"] },
+        "Priority": { "type": "select", "options": ["P0", "P1", "P2", "P3"] },
+        "Labels": { "type": "multi_select" },
+        "Notes": "rich_text"
+      }
+    },
     "Away Status": {
       "envVar": "NOTION_DB_AWAY_STATUS",
       "properties": {
         "Week": "title",
         "Away Set?": "checkbox",
         "Gmail Responder?": "checkbox",
-        "Linear Blocked?": "checkbox",
-        "Linear Issue IDs": { "type": "rich_text", "$comment": "JSON {issueIds, labelId} written Friday, read back by Saturday's restore" },
+        "Open Issues Count": "number",
+        "Open Issues Snapshot": { "type": "rich_text", "$comment": "JSON [{id,title,priority}] of tracker issues open going into Shabbat" },
         "Back Online Time": "date"
       }
     },
@@ -121,7 +132,7 @@
       "properties": {
         "Week": "title",
         "Emails Received": "number",
-        "Linear Updates": "number",
+        "Issue Updates": "number",
         "Urgent Items Flagged?": "checkbox",
         "Content": "rich_text"
       }

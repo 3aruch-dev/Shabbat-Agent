@@ -57,15 +57,15 @@ Client: [`src/api/gmail.js`](../src/api/gmail.js). OAuth2 refresh-token flow (`s
 
 Mutations respect dry-run; reads pass through when configured.
 
-## Linear — Phase 2 ✅
+## Built-in issue tracker ✅
 
-Client: [`src/api/linear.js`](../src/api/linear.js). GraphQL, personal API key.
+Client: [`src/api/issues.js`](../src/api/issues.js) — a personal tracker over the Notion `Issues` database (`NOTION_DB_ISSUES`), replacing the earlier Linear integration to keep the project independent of employer tooling.
 
-- `blockForShabbat()` — my open issues (state ∉ completed/canceled) + ensure `Shabbat` label + label each; returns the exact `{issueIds, labelId}`, which the shutdown workflow records in Notion `Away Status`.
-- `restoreAfterShabbat(issueIds, labelId)` — exact inverse, replayed from the recorded IDs.
-- `updatesSince(date)` — assigned issues updated in the window, with latest comment (digest).
+- `listOpen()` — non-done issues, sorted P0→P3 (CLI + Friday snapshot).
+- `create(title, {priority, labels, notes})` / `complete(titleQuery)` — CLI (`node src/index.js issues`).
+- `updatesSince(date)` — issues created/edited in the window via Notion's `last_edited_time` timestamp filter, each flagged `isNew` (Sunday digest).
 
-Muting notifications for the `Shabbat` label is a one-time manual Linear preference (no API) — see SETUP.md.
+No notifications are ever pushed, so the Friday shutdown has nothing to mute — it just records the open-issue snapshot in `Away Status`.
 
 ## Sefaria (Torah text) — Phase 3 ⏳
 

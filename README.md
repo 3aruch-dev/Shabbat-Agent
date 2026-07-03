@@ -15,9 +15,10 @@ An autonomous scheduling, meal-planning, and coordination system for seamless Sh
 | 👋 | **Guest invitations** — WhatsApp/SMS invites via each guest's preferred channel | Tue / on demand | ✅ Phase 1 |
 | 📬 | **RSVP tracking** — interactive Yes/No/Maybe buttons + free-text parsing (English + Hebrew): status, dietary, headcount | inbound webhook | ✅ (buttons need template approval) |
 | 📊 | **RSVP summary** — confirmed/declined/pending + dietary rollup to the host | Thu 19:00 | ✅ Phase 2 |
-| 🔕 | **Digital shutdown** — Gmail auto-away (set-early), Linear blocking | Fri 12:00 + candles − 2h | ✅ Phase 2 (needs credentials) |
-| 📤 | **Reopen + message queue** — Gmail unset, Linear restore, queued sends | Sat, Havdalah + 15m | ✅ Phase 2 (needs credentials) |
-| 📋 | **Post-Shabbat digest** — unread email + Linear summary, urgency flags | Sun 08:30 | ✅ Phase 2 (needs credentials) |
+| 🔕 | **Digital shutdown** — Gmail auto-away (set-early), open-issues snapshot | Fri 12:00 + candles − 2h | ✅ Phase 2 (needs credentials) |
+| 📤 | **Reopen + message queue** — Gmail unset, queued sends | Sat, Havdalah + 15m | ✅ Phase 2 (needs credentials) |
+| 📋 | **Post-Shabbat digest** — unread email + issue-tracker updates, urgency flags | Sun 08:30 | ✅ Phase 2 (needs credentials) |
+| 🎯 | **Built-in issue tracker** — Notion-backed, CLI + digest integration, no employer tooling | CLI / always | ✅ |
 | 📖 | **Torah portion** — theme + table discussion prompts for all 54 parshiot (offline dataset + Sefaria links) | Fri 14:00 | ✅ Phase 3 |
 | 📈 | **Hosting analytics** — attendance leaders, response rates, dietary mix | Monthly | ✅ Phase 3 |
 | 🚨 | **Failure alerts** — WhatsApp ping when any scheduled workflow fails (suppressed during Shabbat) | on failure | ✅ Phase 3 |
@@ -70,7 +71,7 @@ src/
   index.js              CLI entry (workflow dispatch)
   agent.js              shared context: config + times + clients
   webhook-server.js     inbound Twilio webhook (RSVPs)
-  api/                  hebcal, notion, twilio · gmail, linear (Phase 2 stubs)
+  api/                  hebcal, notion, twilio, gmail, issues (built-in tracker)
   workflows/            meal-planning, prep-reminders, guest-invitations,
                         rsvp-handler · shutdown/queue/digest (Phase 2 stubs)
   utils/                time-helpers, message-formatter, notion-templates
@@ -89,7 +90,7 @@ tests/unit/             node:test suites (see tests/README.md)
 | [`spec.md`](spec.md) | Detailed 16-section specification |
 | [`ROADMAP.md`](ROADMAP.md) | Phase breakdown, timeline, success metrics |
 | [`docs/SETUP.md`](docs/SETUP.md) | Twilio, Notion, GitHub Actions setup + go-live checklist |
-| [`docs/API-INTEGRATIONS.md`](docs/API-INTEGRATIONS.md) | Hebcal, Twilio, Notion, Gmail, Linear reference |
+| [`docs/API-INTEGRATIONS.md`](docs/API-INTEGRATIONS.md) | Hebcal, Twilio, Notion, Gmail, issue-tracker reference |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Design decisions and data flow |
 | [`docs/PHASE2-DESIGN.md`](docs/PHASE2-DESIGN.md) | Phase 2 system design: auto-away, message queue, digest, RSVP buttons |
 | [`docs/WEBHOOK-HANDLERS.md`](docs/WEBHOOK-HANDLERS.md) | Inbound RSVP handling, signature validation, deployment |
@@ -98,7 +99,7 @@ tests/unit/             node:test suites (see tests/README.md)
 ## Roadmap
 
 - **Phase 1 — MVP** ✅: Hebcal integration, meal planning, guest invites, RSVP parsing, Friday reminders, dry-run mode, CI
-- **Phase 2 — Automation**: Gmail/Linear auto-away, message queue, Sunday digest, interactive RSVP buttons
+- **Phase 2 — Automation**: Gmail auto-away, built-in issue tracker, message queue, Sunday digest, interactive RSVP buttons
 - **Phase 3 — Polish**: Sefaria parsha prompts, holiday (Erev Chag) handling, analytics, retry/alerting
 - **Phase 4 — Future**: grocery APIs, travel mode, multi-household
 

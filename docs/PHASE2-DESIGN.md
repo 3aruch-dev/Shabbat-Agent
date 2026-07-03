@@ -4,6 +4,8 @@
 **Status**: Design — ready for implementation
 **Builds on**: Phase 1 (see [`ARCHITECTURE.md`](ARCHITECTURE.md)); the trigger → context → workflow pattern and all Phase 1 invariants (zero deps, dry-run at client layer, self-gating crons) carry over unchanged.
 
+> **Revision note**: the Linear integration described below (§3.2, FR2) was implemented and later **replaced by a built-in Notion-backed issue tracker** (`src/api/issues.js`) to keep the project independent of employer tooling. The Friday step is now an open-issues snapshot (nothing to mute — the tracker doesn't push), and the digest reads tracker updates. Linear sections are retained for the historical record.
+
 ---
 
 ## 1. Requirements

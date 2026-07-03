@@ -8,16 +8,17 @@
  * Steps:
  *   1. Set Gmail vacation window [candles, havdalah+15] — idempotent;
  *      also set at Friday noon by prep-reminders (set-early design)
- *   2. Label my open Linear issues "Shabbat"
- *   3. Record everything in Notion `Away Status` (incl. the exact
- *      Linear issue IDs, so Saturday's restore replays the inverse)
+ *   2. Snapshot the open issues in the built-in tracker — what you're
+ *      walking away from; the Sunday digest picks up from here. (The
+ *      tracker never pushes notifications, so there is nothing to mute.)
+ *   3. Record everything in Notion `Away Status`
  */
 import { addMinutes, isWithinWindow, formatDate, isoDate } from '../utils/time-helpers.js';
 import { shabbatWindow } from '../utils/shabbat-guard.js';
 import { prop } from '../api/notion.js';
 
 export async function run(ctx, { force } = {}) {
-  const { config, times, gmail, linear, notion, now } = ctx;
+  const { config, times, gmail, issues, notion, now } = ctx;
   const windowMins = config.defaults.reminderWindowMins;
   const anchor = addMinutes(times.candleLighting, -120);
 
@@ -39,22 +40,23 @@ export async function run(ctx, { force } = {}) {
   // 1. Gmail vacation responder — Google enforces the window server-side
   await gmail.setVacation({ start: window.start, end: window.end });
 
-  // 2. Linear labeling
-  const { issueIds, labelId } = await linear.blockForShabbat();
+  // 2. Snapshot the open issues going into Shabbat
+  const openIssues = await issues.listOpen();
+  const snapshot = openIssues.map((i) => ({ id: i.id, title: i.title, priority: i.priority }));
 
-  // 3. Away Status record (also the data Saturday's restore reads back)
+  // 3. Away Status record
   const tz = config.location.timezone;
   await notion.createPage(config.notion.databases.awayStatus, {
     Week: prop.title(`Shabbat ${isoDate(times.candleLighting, tz)}`),
     'Away Set?': prop.checkbox(true),
     'Gmail Responder?': prop.checkbox(true),
-    'Linear Blocked?': prop.checkbox(issueIds.length > 0),
-    'Linear Issue IDs': prop.richText(JSON.stringify({ issueIds, labelId })),
+    'Open Issues Count': prop.number(openIssues.length),
+    'Open Issues Snapshot': prop.richText(JSON.stringify(snapshot).slice(0, 1900)),
     'Back Online Time': prop.date(window.end.toISOString()),
   });
 
   console.log(
-    `[digital-shutdown] done — away until ${formatDate(window.end, tz)} (${issueIds.length} Linear issues labeled)`
+    `[digital-shutdown] done — away until ${formatDate(window.end, tz)} (${openIssues.length} open issues going into Shabbat)`
   );
-  return { issueIds, labelId, backOnline: window.end };
+  return { openIssues: snapshot, backOnline: window.end };
 }

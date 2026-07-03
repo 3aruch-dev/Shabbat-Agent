@@ -92,15 +92,13 @@ export function getConfig(env = process.env) {
         awayStatus: env.NOTION_DB_AWAY_STATUS || '',
         messageQueue: env.NOTION_DB_MESSAGE_QUEUE || '',
         digests: env.NOTION_DB_DIGESTS || '',
+        issues: env.NOTION_DB_ISSUES || '',
       },
     },
     gmail: {
       clientId: env.GMAIL_CLIENT_ID || '',
       clientSecret: env.GMAIL_CLIENT_SECRET || '',
       refreshToken: env.GMAIL_REFRESH_TOKEN || '',
-    },
-    linear: {
-      apiKey: env.LINEAR_API_KEY || '',
     },
     defaults: {
       guestCount: num(env.DEFAULT_GUEST_COUNT, 2),
