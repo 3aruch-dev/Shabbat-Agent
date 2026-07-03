@@ -48,7 +48,7 @@ GitHub Actions (cron, UTC)
 
 The Saturday reopen job does FR1-unset + FR2-restore + FR3-queue in one workflow run (they share the "Shabbat is over" gate); Sunday digest is separate because its time is fixed, not Havdalah-anchored.
 
-**Shabbat guard (FR6)**: a new `assertNotShabbat(ctx)` check inside `Messenger.#post` and `NotionClient` writes — the same layer that enforces dry-run. If `now ∈ [candleLighting, havdalah + 15m)`, the send throws (or logs-and-skips for the reopen job itself, which runs at the boundary and passes an explicit `afterShabbat: true` flag). Defense in depth: even a buggy cron expression can't message anyone on Shabbat.
+**Shabbat guard (FR6)** *(implemented)*: `src/utils/shabbat-guard.js` + enforcement inside `Messenger.#post` — the same layer that enforces dry-run. If `now ∈ [candleLighting, havdalah + 15m)`, a live send throws (and `sendToContact` will not "fall back" around it); dry-run warns but still logs. The reopen job, which runs at the window boundary, opts out via `allowDuringShabbat`. Notion writes are deliberately **not** guarded: they are passive data capture — a non-observant guest RSVPing on Saturday should be recorded, not dropped; FR6 is about outbound intrusions. Defense in depth: even a buggy cron expression can't message anyone on Shabbat.
 
 ---
 

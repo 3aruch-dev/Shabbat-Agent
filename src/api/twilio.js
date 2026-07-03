@@ -2,15 +2,24 @@
  * Twilio messaging client — WhatsApp (primary) + SMS (fallback).
  *
  * Uses Twilio's REST API directly via fetch — no SDK dependency.
- * Every send respects dry-run mode: messages are logged, not sent.
+ * Every send respects:
+ *   1. Dry-run mode — messages are logged, not sent.
+ *   2. The Shabbat guard (FR6) — live sends inside the Shabbat window
+ *      throw; dry-run logs a warning. Post-Havdalah jobs opt out with
+ *      `allowDuringShabbat` (the message-queue processor runs at the
+ *      window boundary).
+ *   3. Retry policy — network errors and 429/5xx are retried with
+ *      exponential backoff.
  */
 import { smsTruncate } from '../utils/message-formatter.js';
+import { retryingFetch } from '../utils/retry.js';
+import { shabbatWindow, isDuringShabbat } from '../utils/shabbat-guard.js';
 
 const TWILIO_API = 'https://api.twilio.com/2010-04-01';
 
 export class Messenger {
   /**
-   * @param {object} cfg  config.twilio + { dryRun }
+   * @param {object} cfg  config.twilio + { dryRun, shabbatWindow, allowDuringShabbat, now, retry }
    * @param {function} [fetchImpl]  injectable fetch for testing
    */
   constructor(cfg, fetchImpl = fetch) {
@@ -19,14 +28,40 @@ export class Messenger {
     this.whatsappFrom = cfg.whatsappFrom;
     this.smsFrom = cfg.smsFrom;
     this.dryRun = Boolean(cfg.dryRun);
-    this.fetchImpl = fetchImpl;
+    this.shabbatWindow = cfg.shabbatWindow || null;
+    this.allowDuringShabbat = Boolean(cfg.allowDuringShabbat);
+    this.now = cfg.now || (() => new Date());
+    this.fetchImpl = retryingFetch(fetchImpl, cfg.retry);
   }
 
   get configured() {
     return Boolean(this.accountSid && this.authToken);
   }
 
+  /**
+   * FR6 enforcement. Returns true when the send may proceed.
+   * Live mode inside the window → throw. Dry-run inside the window →
+   * warn loudly but continue (nothing is sent anyway, and suppressing
+   * the log would hide what the workflow tried to do).
+   */
+  #guardShabbat() {
+    if (this.allowDuringShabbat || !isDuringShabbat(this.shabbatWindow, this.now())) {
+      return;
+    }
+    if (this.dryRun || !this.configured) {
+      console.warn('[twilio:SHABBAT GUARD] ⚠️ live mode would refuse this send (inside Shabbat window)');
+      return;
+    }
+    throw new Error(
+      'Shabbat guard: refusing to send during the Shabbat window ' +
+        `(${this.shabbatWindow.start.toISOString()} → ${this.shabbatWindow.end.toISOString()}). ` +
+        'Post-Havdalah jobs must set allowDuringShabbat.'
+    );
+  }
+
   async #post(payload) {
+    this.#guardShabbat();
+
     if (this.dryRun || !this.configured) {
       const mode = this.dryRun ? 'DRY RUN' : 'NOT CONFIGURED';
       console.log(`[twilio:${mode}] ${payload.From} → ${payload.To}`);
@@ -87,6 +122,7 @@ export class Messenger {
       try {
         return await this.sendWhatsApp(waNumber, bodies.whatsapp);
       } catch (err) {
+        if (/Shabbat guard/.test(err.message)) throw err; // never "fall back" around FR6
         console.warn(`[twilio] WhatsApp to ${contact.name || waNumber} failed (${err.message}); falling back to SMS`);
       }
     }
@@ -101,7 +137,14 @@ export class Messenger {
   }
 }
 
-/** Convenience: build a Messenger from the app config. */
-export function createMessenger(config) {
-  return new Messenger({ ...config.twilio, dryRun: config.dryRun });
+/**
+ * Convenience: build a Messenger from the app config.
+ * Pass this week's Hebcal `times` to arm the Shabbat guard.
+ */
+export function createMessenger(config, times) {
+  return new Messenger({
+    ...config.twilio,
+    dryRun: config.dryRun,
+    shabbatWindow: times ? shabbatWindow(times) : null,
+  });
 }

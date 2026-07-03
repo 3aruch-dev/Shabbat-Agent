@@ -6,6 +6,8 @@
  * and the parsha for the upcoming (or a specific) Shabbat.
  */
 
+import { retryingFetch } from '../utils/retry.js';
+
 const HEBCAL_SHABBAT_URL = 'https://www.hebcal.com/shabbat';
 
 /**
@@ -83,8 +85,12 @@ export async function fetchShabbatTimes({
     params.set('gd', String(date.getUTCDate()));
   }
 
+  // Wrap the default fetch with the retry policy; an injected fetchImpl
+  // (tests) keeps raw semantics so failure cases stay observable.
+  const doFetch = fetchImpl === fetch ? retryingFetch(fetch) : fetchImpl;
+
   const url = `${HEBCAL_SHABBAT_URL}?${params}`;
-  const res = await fetchImpl(url);
+  const res = await doFetch(url);
   if (!res.ok) {
     throw new Error(`Hebcal API error: ${res.status} ${res.statusText} (${url})`);
   }

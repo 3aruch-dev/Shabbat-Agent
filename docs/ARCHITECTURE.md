@@ -57,6 +57,8 @@ Inbound `{From, Body}` → `parseRsvp` (status en/he, dietary regexes, bringing,
 
 ## Error handling (Phase 1 scope)
 
+- All outbound HTTP (Hebcal, Twilio, Notion) is wrapped in `src/utils/retry.js`: exponential backoff + jitter on network errors and 429/5xx, never on other 4xx.
+- The Shabbat guard (`src/utils/shabbat-guard.js`, Phase 2 FR6) is enforced in `Messenger.#post`: live sends inside [candles, Havdalah+15m) throw; post-Havdalah jobs opt out explicitly.
 - Hebcal failure aborts the run loudly (better no message than a wrong candle time).
 - WhatsApp send failure falls back to SMS per contact.
 - Webhook validates Twilio signatures and never crashes the process on a bad request.

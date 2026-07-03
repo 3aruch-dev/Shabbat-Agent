@@ -24,7 +24,7 @@ export async function buildContext({ dryRun } = {}) {
   return {
     config,
     times,
-    messenger: createMessenger(config),
+    messenger: createMessenger(config, times),
     notion: createNotionClient(config),
     now: new Date(),
   };

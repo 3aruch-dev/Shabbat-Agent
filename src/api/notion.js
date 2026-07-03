@@ -7,6 +7,8 @@
  * sample data.
  */
 
+import { retryingFetch } from '../utils/retry.js';
+
 const NOTION_API = 'https://api.notion.com/v1';
 const NOTION_VERSION = '2022-06-28';
 
@@ -18,7 +20,7 @@ export class NotionClient {
   constructor(cfg, fetchImpl = fetch) {
     this.apiKey = cfg.apiKey;
     this.dryRun = Boolean(cfg.dryRun);
-    this.fetchImpl = fetchImpl;
+    this.fetchImpl = retryingFetch(fetchImpl, cfg.retry);
   }
 
   get configured() {
