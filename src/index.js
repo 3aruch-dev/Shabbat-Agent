@@ -103,7 +103,7 @@ async function main() {
     location: typeof opts.location === 'string' ? opts.location : undefined,
     guestCount: opts['guest-count'] ? Number(opts['guest-count']) : undefined,
     dietary: typeof opts.dietary === 'string' ? opts.dietary.split(',').map((s) => s.trim()) : [],
-    force: typeof opts.force === 'string' ? opts.force : undefined,
+    force: opts.force, // prep-reminders: slot name; shutdown/queue: boolean
     from: typeof opts.from === 'string' ? opts.from : undefined,
     body: typeof opts.body === 'string' ? opts.body : undefined,
   });

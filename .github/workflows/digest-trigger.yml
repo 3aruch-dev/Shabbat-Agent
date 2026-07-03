@@ -1,9 +1,11 @@
-# Post-Shabbat digest — PHASE 2.
-# Manual trigger only until Phase 2 lands; the workflow is a stub.
-# Planned schedule: Sunday 06:00 UTC (09:00 IDT).
-name: Shabbat Digest (Phase 2 stub)
+# Post-Shabbat digest — Sunday 05:30 UTC (08:30 Israel summer time).
+# Aggregates unread Gmail + Linear updates from the Shabbat window
+# and sends the digest via WhatsApp.
+name: Shabbat Digest (Sunday)
 
 on:
+  schedule:
+    - cron: '30 5 * * 0'
   workflow_dispatch:
 
 jobs:
@@ -14,7 +16,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run digest generator (stub)
+      - name: Run digest generator
         env:
-          DRY_RUN: 'true'
+          DRY_RUN: ${{ vars.DRY_RUN || 'true' }}
+          GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}
+          GMAIL_CLIENT_SECRET: ${{ secrets.GMAIL_CLIENT_SECRET }}
+          GMAIL_REFRESH_TOKEN: ${{ secrets.GMAIL_REFRESH_TOKEN }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
+          NOTION_DB_DIGESTS: ${{ secrets.NOTION_DB_DIGESTS }}
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
+          TWILIO_WHATSAPP_FROM: ${{ secrets.TWILIO_WHATSAPP_FROM }}
+          TWILIO_SMS_FROM: ${{ secrets.TWILIO_SMS_FROM }}
+          OWNER_WHATSAPP: ${{ secrets.OWNER_WHATSAPP }}
+          OWNER_SMS: ${{ secrets.OWNER_SMS }}
+          LOCATION_TIMEZONE: ${{ vars.LOCATION_TIMEZONE || 'Asia/Jerusalem' }}
+          LOCATION_LAT: ${{ vars.LOCATION_LAT || '32.0853' }}
+          LOCATION_LNG: ${{ vars.LOCATION_LNG || '34.7818' }}
         run: node src/index.js digest

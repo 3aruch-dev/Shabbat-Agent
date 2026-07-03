@@ -1,9 +1,17 @@
-# Digital shutdown (Gmail auto-away, Linear blocking) — PHASE 2.
-# Manual trigger only until Phase 2 lands; the workflow is a stub.
-name: Digital Shutdown (Phase 2 stub)
+# Digital shutdown — Friday, candle lighting − 2h (self-gating).
+# Cron fires every 15 min Friday 05:00–17:00 UTC; each run checks
+# whether candles−120 falls in its window (see prep-reminders pattern).
+name: Digital Shutdown (Friday)
 
 on:
+  schedule:
+    - cron: '*/15 5-17 * * 5'
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'Run now regardless of the time gate'
+        type: boolean
+        default: false
 
 jobs:
   digital-shutdown:
@@ -13,7 +21,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run digital shutdown (stub)
+      - name: Run digital shutdown
         env:
-          DRY_RUN: 'true'
-        run: node src/index.js digital-shutdown
+          DRY_RUN: ${{ vars.DRY_RUN || 'true' }}
+          REMINDER_WINDOW_MINS: '15'
+          GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}
+          GMAIL_CLIENT_SECRET: ${{ secrets.GMAIL_CLIENT_SECRET }}
+          GMAIL_REFRESH_TOKEN: ${{ secrets.GMAIL_REFRESH_TOKEN }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
+          NOTION_DB_AWAY_STATUS: ${{ secrets.NOTION_DB_AWAY_STATUS }}
+          LOCATION_TIMEZONE: ${{ vars.LOCATION_TIMEZONE || 'Asia/Jerusalem' }}
+          LOCATION_LAT: ${{ vars.LOCATION_LAT || '32.0853' }}
+          LOCATION_LNG: ${{ vars.LOCATION_LNG || '34.7818' }}
+        run: |
+          if [ "${{ inputs.force }}" = "true" ]; then
+            node src/index.js digital-shutdown --force
+          else
+            node src/index.js digital-shutdown
+          fi

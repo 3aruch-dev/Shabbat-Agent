@@ -9,6 +9,8 @@ import { getConfig } from './config.js';
 import { fetchShabbatTimes } from './api/hebcal.js';
 import { createMessenger } from './api/twilio.js';
 import { createNotionClient } from './api/notion.js';
+import { createGmailClient } from './api/gmail.js';
+import { createLinearClient } from './api/linear.js';
 
 export async function buildContext({ dryRun } = {}) {
   const config = getConfig();
@@ -26,6 +28,8 @@ export async function buildContext({ dryRun } = {}) {
     times,
     messenger: createMessenger(config, times),
     notion: createNotionClient(config),
+    gmail: createGmailClient(config),
+    linear: createLinearClient(config),
     now: new Date(),
   };
 }

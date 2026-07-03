@@ -100,6 +100,17 @@ export function isWithinWindow(target, now, windowMins) {
 }
 
 /**
+ * The most recent Friday (calendar date in `timezone`), as a Date at
+ * 12:00 UTC — suitable for Hebcal's gy/gm/gd params. Friday → today.
+ * Used by the Sunday digest to find *last* week's Shabbat window.
+ */
+export function lastFriday(now, timezone) {
+  const p = getPartsInTz(now, timezone);
+  const daysSinceFriday = (p.weekday - 5 + 7) % 7; // Fri 0, Sat 1, Sun 2, …
+  return new Date(Date.UTC(p.year, p.month - 1, p.day - daysSinceFriday, 12, 0, 0));
+}
+
+/**
  * Compute the Friday reminder schedule anchored to candle lighting.
  * Returns an array of { id, label, at } sorted by time.
  */

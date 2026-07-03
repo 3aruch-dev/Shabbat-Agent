@@ -50,20 +50,44 @@ DRY_RUN=true node src/index.js prep-reminders --force noon   # logs the message
 
 Until Notion is configured, workflows automatically fall back to the sample JSON files — you can develop end-to-end without it.
 
-## 4. GitHub Actions
+## 4. Gmail (auto-responder, queue emails, digest)
+
+1. In [Google Cloud Console](https://console.cloud.google.com): create a project → APIs & Services → enable **Gmail API**.
+2. OAuth consent screen: External, add your own address as a test user (stays in "Testing" — fine for personal use).
+3. Credentials → Create OAuth client ID → type **Web application** → authorized redirect URI `http://localhost:8765/callback`.
+4. Put `GMAIL_CLIENT_ID` and `GMAIL_CLIENT_SECRET` in `.env`, then run:
+
+```bash
+node scripts/gmail-auth.js   # opens consent URL, prints GMAIL_REFRESH_TOKEN
+```
+
+5. Add all three `GMAIL_*` values to `.env` and GitHub secrets.
+
+The vacation window is set **early** (Friday noon) with explicit start/end times — Google enforces it server-side, so nothing breaks if a later run fails.
+
+## 5. Linear (Shabbat blocking, digest)
+
+1. Linear → Settings → Security & access → **Personal API keys** → create one; put it in `LINEAR_API_KEY`.
+2. One manual step (Linear has no API for personal notification rules): Settings → Notifications → mute the `Shabbat` label. The agent creates the label on first run.
+
+Friday's run labels your open issues and records their IDs in Notion `Away Status`; Saturday's run removes the label from exactly those issues.
+
+## 6. GitHub Actions
 
 1. Push the repo to `github.com/3aruch-dev/Shabbat-Agent`.
 2. Add repository **secrets** (Settings → Secrets and variables → Actions → Secrets): `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `TWILIO_SMS_FROM`, `OWNER_WHATSAPP`, `OWNER_SMS`, `NOTION_API_KEY`, `NOTION_DB_RECIPES`, `NOTION_DB_MEAL_PLANS`.
 3. Add repository **variables** (same page → Variables): `DRY_RUN` = `true` (flip to `false` when you trust it), optionally `LOCATION_TIMEZONE`, `LOCATION_LAT`, `LOCATION_LNG`.
 4. Schedules (GitHub cron is **UTC**; Israel is UTC+3 summer / UTC+2 winter):
    - `meal-plan-trigger.yml` — Tue 07:00 UTC (10:00 IDT)
-   - `prep-reminders-trigger.yml` — every 15 min Friday 05:00–17:00 UTC; the script self-gates, so only the four real reminder slots fire
-   - `shutdown-trigger.yml`, `digest-trigger.yml` — Phase 2 stubs, manual trigger only
-5. Test manually first: Actions tab → pick a workflow → Run workflow (dry-run defaults to true).
+   - `prep-reminders-trigger.yml` — every 15 min Friday 05:00–17:00 UTC; self-gating, only the four real slots fire. The noon slot also sets the Gmail vacation window.
+   - `shutdown-trigger.yml` — every 15 min Friday; fires once at candles − 2h (Linear labeling, Away Status record)
+   - `reopen-trigger.yml` — every 15 min Saturday evening; fires once at Havdalah + 15 (Gmail unset, Linear restore, message queue)
+   - `digest-trigger.yml` — Sun 05:30 UTC (08:30 IDT)
+5. Test manually first: Actions tab → pick a workflow → Run workflow (Phase 2 workflows accept a `force` input to skip the time gate; everything respects the `DRY_RUN` variable).
 
 Note: GitHub schedules can start a few minutes late. The 15-minute self-gating window absorbs this for reminders; for the Tuesday prompt, ±10 minutes doesn't matter.
 
-## 5. Inbound RSVPs (webhook)
+## 7. Inbound RSVPs (webhook)
 
 Guest replies require a public HTTPS endpoint — see [`WEBHOOK-HANDLERS.md`](WEBHOOK-HANDLERS.md). For local testing:
 
@@ -73,7 +97,7 @@ node src/webhook-server.js   # listens on :3000
 DRY_RUN=true node src/index.js rsvp --from "+972500000001" --body "Yes! I'm vegetarian"
 ```
 
-## 6. Go-live checklist
+## 8. Go-live checklist
 
 - [ ] `npm test` and `npm run lint` pass
 - [ ] Dry-run of each workflow looks right (message content, times, timezone)

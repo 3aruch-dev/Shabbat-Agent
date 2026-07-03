@@ -100,17 +100,20 @@
         "Away Set?": "checkbox",
         "Gmail Responder?": "checkbox",
         "Linear Blocked?": "checkbox",
+        "Linear Issue IDs": { "type": "rich_text", "$comment": "JSON {issueIds, labelId} written Friday, read back by Saturday's restore" },
         "Back Online Time": "date"
       }
     },
     "Message Queue": {
       "envVar": "NOTION_DB_MESSAGE_QUEUE",
       "properties": {
-        "Type": { "type": "select", "options": ["Email", "LinkedIn", "Twitter", "Other"] },
-        "Channel/Recipient": "rich_text",
+        "Type": { "type": "select", "options": ["Email", "WhatsApp", "LinkedIn", "Twitter", "Other"], "$comment": "Email and WhatsApp are auto-sent; others are flagged Failed for manual sending" },
+        "Channel/Recipient": { "type": "rich_text", "$comment": "Email: 'address | subject'; WhatsApp: E.164 number" },
         "Content": "rich_text",
         "Scheduled Send Time": "date",
-        "Status": { "type": "select", "options": ["Draft", "Queued", "Sent", "Failed"] }
+        "Status": { "type": "select", "options": ["Draft", "Queued", "Sent", "Failed"] },
+        "Sent At": "date",
+        "Error": "rich_text"
       }
     },
     "Digests": {

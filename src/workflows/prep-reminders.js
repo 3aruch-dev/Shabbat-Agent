@@ -12,6 +12,7 @@
 import { computeReminderSchedule, isWithinWindow } from '../utils/time-helpers.js';
 import { prepReminder } from '../utils/message-formatter.js';
 import { DEFAULT_PREP_TASKS, remainingTasks } from '../utils/notion-templates.js';
+import { shabbatWindow } from '../utils/shabbat-guard.js';
 
 /**
  * Which reminders are due in this run's window? Pure — unit-tested.
@@ -62,5 +63,20 @@ export async function run(ctx, { force } = {}) {
     sent.push(reminder.id);
     console.log(`[prep-reminders] sent "${reminder.id}" (${reminder.label})`);
   }
+
+  // Set-early design (PHASE2-DESIGN.md §3.1): the noon run also sets the
+  // Gmail vacation window for tonight. Google enforces the window
+  // server-side, so this is safe hours ahead — and it means a late or
+  // failed shutdown run can no longer cost us the auto-responder.
+  // Best-effort: a Gmail hiccup must not break the reminder itself.
+  if (sent.includes('noon') && ctx.gmail) {
+    try {
+      const window = shabbatWindow(times);
+      await ctx.gmail.setVacation({ start: window.start, end: window.end });
+    } catch (err) {
+      console.error(`[prep-reminders] Gmail set-early failed (shutdown run will retry): ${err.message}`);
+    }
+  }
+
   return { sent };
 }

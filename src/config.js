@@ -93,9 +93,19 @@ export function getConfig(env = process.env) {
         digests: env.NOTION_DB_DIGESTS || '',
       },
     },
+    gmail: {
+      clientId: env.GMAIL_CLIENT_ID || '',
+      clientSecret: env.GMAIL_CLIENT_SECRET || '',
+      refreshToken: env.GMAIL_REFRESH_TOKEN || '',
+    },
+    linear: {
+      apiKey: env.LINEAR_API_KEY || '',
+    },
     defaults: {
       guestCount: num(env.DEFAULT_GUEST_COUNT, 2),
       reminderWindowMins: num(env.REMINDER_WINDOW_MINS, 15),
+      queueStaggerMs: num(env.QUEUE_STAGGER_MS, 120000),
+      digestMaxItems: num(env.DIGEST_MAX_ITEMS, 5),
     },
     rootDir: ROOT,
   };

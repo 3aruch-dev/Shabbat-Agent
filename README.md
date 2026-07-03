@@ -14,9 +14,9 @@ An autonomous scheduling, meal-planning, and coordination system for seamless Sh
 | 🕯️ | **Prep reminders** — Friday checklist anchored to actual candle-lighting time | Fri 12:00, T-120, T-30, T-5 | ✅ Phase 1 |
 | 👋 | **Guest invitations** — WhatsApp/SMS invites via each guest's preferred channel | Tue / on demand | ✅ Phase 1 |
 | 📬 | **RSVP tracking** — parses free-text replies (English + Hebrew): status, dietary, headcount, contributions | inbound webhook | ✅ Phase 1 |
-| 🔕 | **Digital shutdown** — Gmail auto-away, Linear blocking before candles | Fri, candles − 2h | ⏳ Phase 2 (stub) |
-| 📤 | **Message queue** — send queued posts/emails after Havdalah | Sat, Havdalah + 15m | ⏳ Phase 2 (stub) |
-| 📋 | **Post-Shabbat digest** — missed email/Linear summary | Sun 09:00 | ⏳ Phase 2 (stub) |
+| 🔕 | **Digital shutdown** — Gmail auto-away (set-early), Linear blocking | Fri 12:00 + candles − 2h | ✅ Phase 2 (needs credentials) |
+| 📤 | **Reopen + message queue** — Gmail unset, Linear restore, queued sends | Sat, Havdalah + 15m | ✅ Phase 2 (needs credentials) |
+| 📋 | **Post-Shabbat digest** — unread email + Linear summary, urgency flags | Sun 08:30 | ✅ Phase 2 (needs credentials) |
 | 📖 | **Torah portion** — parsha summary + table discussion prompts (Sefaria) | Fri 14:00 | ⏳ Phase 3 |
 
 ## Quick start

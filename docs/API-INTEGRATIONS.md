@@ -46,27 +46,26 @@ Client: [`src/api/notion.js`](../src/api/notion.js). REST, `Notion-Version: 2022
 - Rate limit: ~3 requests/second — irrelevant at this volume, but the digest generator (Phase 2) should batch.
 - Schemas: [`config/notion-schema.json`](../config/notion-schema.json).
 
-## Gmail (auto-responder) — Phase 2 ⏳
+## Gmail — Phase 2 ✅
 
-Stub: [`src/api/gmail.js`](../src/api/gmail.js). Planned:
+Client: [`src/api/gmail.js`](../src/api/gmail.js). OAuth2 refresh-token flow (`scripts/gmail-auth.js` mints the token; scopes: `gmail.settings.basic`, `gmail.send`, `gmail.readonly`).
 
-```
-PUT https://gmail.googleapis.com/gmail/v1/users/me/settings/vacation
-Authorization: Bearer {access_token from refresh token}
-{
-  "enableAutoReply": true,
-  "responseSubject": "Observing Shabbat",
-  "responseBodyPlainText": "I'm offline for Shabbat. Back Saturday night.",
-  "startTime": "<epoch ms of candle lighting>",
-  "endTime": "<epoch ms of Havdalah>"
-}
-```
+- `setVacation({start, end})` → `PUT /settings/vacation` with epoch-ms `startTime`/`endTime` — Google enforces the window server-side (set-early design, PHASE2-DESIGN §3.1). Idempotent.
+- `clearVacation()` → same endpoint, `enableAutoReply: false`.
+- `sendEmail({to, subject, body})` → `POST /messages/send` with base64url RFC822 (message-queue Email items).
+- `listUnreadSince(date)` → `GET /messages?q=is:unread after:<epoch-sec>` + per-message metadata fetch (Sunday digest).
 
-Requires OAuth2 (client ID/secret + refresh token with `gmail.settings.basic` scope).
+Mutations respect dry-run; reads pass through when configured.
 
-## Linear — Phase 2 ⏳
+## Linear — Phase 2 ✅
 
-Stub: [`src/api/linear.js`](../src/api/linear.js). Planned: GraphQL with `LINEAR_API_KEY`; add a `Shabbat` label to assigned issues before candles and remove after Havdalah; query issue history for the Sunday digest.
+Client: [`src/api/linear.js`](../src/api/linear.js). GraphQL, personal API key.
+
+- `blockForShabbat()` — my open issues (state ∉ completed/canceled) + ensure `Shabbat` label + label each; returns the exact `{issueIds, labelId}`, which the shutdown workflow records in Notion `Away Status`.
+- `restoreAfterShabbat(issueIds, labelId)` — exact inverse, replayed from the recorded IDs.
+- `updatesSince(date)` — assigned issues updated in the window, with latest comment (digest).
+
+Muting notifications for the `Shabbat` label is a one-time manual Linear preference (no API) — see SETUP.md.
 
 ## Sefaria (Torah text) — Phase 3 ⏳
 
