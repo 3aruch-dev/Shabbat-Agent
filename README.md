@@ -88,6 +88,7 @@ tests/unit/             node:test suites (see tests/README.md)
 | [`docs/SETUP.md`](docs/SETUP.md) | Twilio, Notion, GitHub Actions setup + go-live checklist |
 | [`docs/API-INTEGRATIONS.md`](docs/API-INTEGRATIONS.md) | Hebcal, Twilio, Notion, Gmail, Linear reference |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Design decisions and data flow |
+| [`docs/PHASE2-DESIGN.md`](docs/PHASE2-DESIGN.md) | Phase 2 system design: auto-away, message queue, digest, RSVP buttons |
 | [`docs/WEBHOOK-HANDLERS.md`](docs/WEBHOOK-HANDLERS.md) | Inbound RSVP handling, signature validation, deployment |
 | [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | Common issues and FAQ |
 
