@@ -1,0 +1,44 @@
+# Friday prep reminders — self-gating scheduler.
+# Cron fires every 15 minutes on Friday 05:00–17:00 UTC (08:00–20:00 IDT).
+# Each run computes today's candle-lighting time from Hebcal and sends
+# only reminders whose anchor (12pm local, T-120, T-30, T-5) falls inside
+# its 15-minute window — stateless, no double-sends, DST-proof.
+name: Prep Reminders (Friday)
+
+on:
+  schedule:
+    - cron: '*/15 5-17 * * 5'
+  workflow_dispatch:
+    inputs:
+      force_slot:
+        description: 'Force a slot now (noon, T-120, T-30, T-5)'
+        type: string
+        required: false
+
+jobs:
+  prep-reminders:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run prep reminders workflow
+        env:
+          DRY_RUN: ${{ vars.DRY_RUN || 'true' }}
+          REMINDER_WINDOW_MINS: '15'
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
+          TWILIO_WHATSAPP_FROM: ${{ secrets.TWILIO_WHATSAPP_FROM }}
+          TWILIO_SMS_FROM: ${{ secrets.TWILIO_SMS_FROM }}
+          OWNER_WHATSAPP: ${{ secrets.OWNER_WHATSAPP }}
+          OWNER_SMS: ${{ secrets.OWNER_SMS }}
+          LOCATION_TIMEZONE: ${{ vars.LOCATION_TIMEZONE || 'Asia/Jerusalem' }}
+          LOCATION_LAT: ${{ vars.LOCATION_LAT || '32.0853' }}
+          LOCATION_LNG: ${{ vars.LOCATION_LNG || '34.7818' }}
+        run: |
+          if [ -n "${{ inputs.force_slot }}" ]; then
+            node src/index.js prep-reminders --force "${{ inputs.force_slot }}"
+          else
+            node src/index.js prep-reminders
+          fi

@@ -1,0 +1,28 @@
+# Secrets — never commit
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Original design docs (superseded by README.md, spec.md, ROADMAP.md)
+shabbat-agent-README.md
+shabbat-agent-ROADMAP.md
+shabbat-agent-spec.md
+
+# Test coverage
+coverage/

@@ -1,0 +1,101 @@
+/**
+ * Hebcal API client — halachic times and Torah portion.
+ * https://www.hebcal.com/home/developer-apis
+ *
+ * Free, no auth. The /shabbat endpoint returns candle lighting, Havdalah,
+ * and the parsha for the upcoming (or a specific) Shabbat.
+ */
+
+const HEBCAL_SHABBAT_URL = 'https://www.hebcal.com/shabbat';
+
+/**
+ * Parse Hebcal /shabbat items into a normalized ShabbatTimes object.
+ * Exported separately so it can be unit-tested with fixtures.
+ */
+export function parseShabbatItems(items = []) {
+  const candles = items.find((i) => i.category === 'candles');
+  const havdalah = items.find((i) => i.category === 'havdalah');
+  const parashat = items.find((i) => i.category === 'parashat');
+  const holidays = items
+    .filter((i) => i.category === 'holiday')
+    .map((i) => ({ title: i.title, date: i.date, hebrew: i.hebrew }));
+
+  return {
+    candleLighting: candles ? new Date(candles.date) : null,
+    havdalah: havdalah ? new Date(havdalah.date) : null,
+    parsha: parashat
+      ? {
+          name: parashat.title,
+          hebrew: parashat.hebrew || '',
+          date: parashat.date,
+          torah: parashat.leyning?.torah || '',
+          haftarah: parashat.leyning?.haftarah || '',
+          link: parashat.link || '',
+        }
+      : null,
+    holidays,
+  };
+}
+
+/**
+ * Fetch Shabbat times for a location.
+ *
+ * @param {object} opts
+ * @param {number} opts.latitude
+ * @param {number} opts.longitude
+ * @param {string} opts.timezone   IANA timezone, e.g. "Asia/Jerusalem"
+ * @param {number} [opts.candleLightingMins=18]  minutes before sunset
+ * @param {Date}   [opts.date]     any date in the target week (optional)
+ * @param {function} [opts.fetchImpl]  injectable fetch for testing
+ * @returns {Promise<{candleLighting: Date, havdalah: Date, parsha: object, holidays: array, location: object}>}
+ */
+export async function fetchShabbatTimes({
+  latitude,
+  longitude,
+  timezone,
+  candleLightingMins = 18,
+  date,
+  fetchImpl = fetch,
+}) {
+  // Offline mode: HEBCAL_FIXTURE_FILE points at a saved API response.
+  // Used for network-restricted development. An explicitly injected
+  // fetchImpl (tests) takes precedence over the fixture.
+  if (process.env.HEBCAL_FIXTURE_FILE && fetchImpl === fetch) {
+    const { readFileSync } = await import('node:fs');
+    const data = JSON.parse(readFileSync(process.env.HEBCAL_FIXTURE_FILE, 'utf8'));
+    const parsed = parseShabbatItems(data.items);
+    console.log(`[hebcal] using fixture ${process.env.HEBCAL_FIXTURE_FILE}`);
+    return { ...parsed, location: data.location, title: data.title };
+  }
+
+  const params = new URLSearchParams({
+    cfg: 'json',
+    latitude: String(latitude),
+    longitude: String(longitude),
+    tzid: timezone,
+    b: String(candleLightingMins),
+    M: 'on', // Havdalah at tzeit (nightfall) rather than a fixed offset
+    leyning: 'on',
+  });
+  if (date) {
+    params.set('gy', String(date.getUTCFullYear()));
+    params.set('gm', String(date.getUTCMonth() + 1));
+    params.set('gd', String(date.getUTCDate()));
+  }
+
+  const url = `${HEBCAL_SHABBAT_URL}?${params}`;
+  const res = await fetchImpl(url);
+  if (!res.ok) {
+    throw new Error(`Hebcal API error: ${res.status} ${res.statusText} (${url})`);
+  }
+  const data = await res.json();
+  const parsed = parseShabbatItems(data.items);
+
+  if (!parsed.candleLighting || !parsed.havdalah) {
+    throw new Error(
+      `Hebcal response missing candles/havdalah items for ${url}`
+    );
+  }
+
+  return { ...parsed, location: data.location, title: data.title };
+}

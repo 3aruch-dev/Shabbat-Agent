@@ -1,0 +1,149 @@
+[
+  {
+    "id": "sample-r1",
+    "name": "Classic Challah",
+    "category": "Bread",
+    "dietaryTags": ["Vegetarian", "Pareve", "Nut-Free"],
+    "prepTime": 30,
+    "cookTime": 35,
+    "yield": 8,
+    "ingredients": [
+      { "name": "Bread flour", "quantity": 500, "unit": "g" },
+      { "name": "Eggs", "quantity": 2, "unit": "whole" },
+      { "name": "Honey", "quantity": 3, "unit": "tbsp" },
+      { "name": "Dry yeast", "quantity": 7, "unit": "g" },
+      { "name": "Vegetable oil", "quantity": 60, "unit": "ml" }
+    ],
+    "notes": "Make dough Thursday night; braid and bake Friday morning."
+  },
+  {
+    "id": "sample-r2",
+    "name": "Matbucha",
+    "category": "Appetizer",
+    "dietaryTags": ["Vegetarian", "Vegan", "Gluten-Free", "Dairy-Free", "Pareve", "Nut-Free"],
+    "prepTime": 15,
+    "cookTime": 45,
+    "yield": 6,
+    "ingredients": [
+      { "name": "Tomatoes", "quantity": 6, "unit": "whole" },
+      { "name": "Red bell peppers", "quantity": 2, "unit": "whole" },
+      { "name": "Garlic", "quantity": 4, "unit": "cloves" },
+      { "name": "Olive oil", "quantity": 3, "unit": "tbsp" },
+      { "name": "Paprika", "quantity": 1, "unit": "tsp" }
+    ],
+    "notes": "Keeps well — make Thursday."
+  },
+  {
+    "id": "sample-r3",
+    "name": "Hummus with Tahini",
+    "category": "Appetizer",
+    "dietaryTags": ["Vegetarian", "Vegan", "Gluten-Free", "Dairy-Free", "Pareve"],
+    "prepTime": 10,
+    "cookTime": 0,
+    "yield": 6,
+    "ingredients": [
+      { "name": "Chickpeas (cooked)", "quantity": 400, "unit": "g" },
+      { "name": "Tahini", "quantity": 4, "unit": "tbsp" },
+      { "name": "Lemon", "quantity": 1, "unit": "whole" },
+      { "name": "Garlic", "quantity": 2, "unit": "cloves" },
+      { "name": "Olive oil", "quantity": 2, "unit": "tbsp" }
+    ]
+  },
+  {
+    "id": "sample-r4",
+    "name": "Slow-Cooked Chicken with Dates",
+    "category": "Main",
+    "dietaryTags": ["Kosher-Meat", "Gluten-Free", "Dairy-Free", "Nut-Free"],
+    "prepTime": 20,
+    "cookTime": 90,
+    "yield": 6,
+    "ingredients": [
+      { "name": "Chicken thighs", "quantity": 8, "unit": "whole" },
+      { "name": "Medjool dates", "quantity": 12, "unit": "whole" },
+      { "name": "Onions", "quantity": 2, "unit": "whole" },
+      { "name": "Cinnamon", "quantity": 1, "unit": "tsp" },
+      { "name": "Olive oil", "quantity": 2, "unit": "tbsp" }
+    ],
+    "notes": "Can hold on a plata (hot plate) without drying out."
+  },
+  {
+    "id": "sample-r5",
+    "name": "Mushroom & Lentil Loaf",
+    "category": "Main",
+    "dietaryTags": ["Vegetarian", "Vegan", "Dairy-Free", "Pareve", "Nut-Free"],
+    "prepTime": 25,
+    "cookTime": 60,
+    "yield": 6,
+    "ingredients": [
+      { "name": "Brown lentils (cooked)", "quantity": 400, "unit": "g" },
+      { "name": "Mushrooms", "quantity": 300, "unit": "g" },
+      { "name": "Onions", "quantity": 1, "unit": "whole" },
+      { "name": "Oats", "quantity": 80, "unit": "g" },
+      { "name": "Soy sauce", "quantity": 2, "unit": "tbsp" }
+    ]
+  },
+  {
+    "id": "sample-r6",
+    "name": "Roasted Root Vegetables",
+    "category": "Side",
+    "dietaryTags": ["Vegetarian", "Vegan", "Gluten-Free", "Dairy-Free", "Pareve", "Nut-Free"],
+    "prepTime": 15,
+    "cookTime": 45,
+    "yield": 6,
+    "ingredients": [
+      { "name": "Sweet potatoes", "quantity": 3, "unit": "whole" },
+      { "name": "Carrots", "quantity": 4, "unit": "whole" },
+      { "name": "Red onions", "quantity": 2, "unit": "whole" },
+      { "name": "Olive oil", "quantity": 3, "unit": "tbsp" },
+      { "name": "Za'atar", "quantity": 1, "unit": "tbsp" }
+    ]
+  },
+  {
+    "id": "sample-r7",
+    "name": "Israeli Salad",
+    "category": "Side",
+    "dietaryTags": ["Vegetarian", "Vegan", "Gluten-Free", "Dairy-Free", "Pareve", "Nut-Free"],
+    "prepTime": 15,
+    "cookTime": 0,
+    "yield": 6,
+    "ingredients": [
+      { "name": "Tomatoes", "quantity": 4, "unit": "whole" },
+      { "name": "Cucumbers", "quantity": 4, "unit": "whole" },
+      { "name": "Lemon", "quantity": 1, "unit": "whole" },
+      { "name": "Parsley", "quantity": 1, "unit": "bunch" },
+      { "name": "Olive oil", "quantity": 2, "unit": "tbsp" }
+    ]
+  },
+  {
+    "id": "sample-r8",
+    "name": "Chocolate Babka",
+    "category": "Dessert",
+    "dietaryTags": ["Vegetarian"],
+    "prepTime": 40,
+    "cookTime": 45,
+    "yield": 10,
+    "ingredients": [
+      { "name": "Bread flour", "quantity": 400, "unit": "g" },
+      { "name": "Dark chocolate", "quantity": 200, "unit": "g" },
+      { "name": "Butter", "quantity": 150, "unit": "g" },
+      { "name": "Eggs", "quantity": 2, "unit": "whole" },
+      { "name": "Sugar", "quantity": 100, "unit": "g" }
+    ],
+    "notes": "Dairy — pair with a pareve main if serving meat."
+  },
+  {
+    "id": "sample-r9",
+    "name": "Poached Pears in Wine",
+    "category": "Dessert",
+    "dietaryTags": ["Vegetarian", "Vegan", "Gluten-Free", "Dairy-Free", "Pareve", "Nut-Free"],
+    "prepTime": 10,
+    "cookTime": 30,
+    "yield": 6,
+    "ingredients": [
+      { "name": "Pears", "quantity": 6, "unit": "whole" },
+      { "name": "Red wine", "quantity": 500, "unit": "ml" },
+      { "name": "Sugar", "quantity": 80, "unit": "g" },
+      { "name": "Cinnamon", "quantity": 1, "unit": "stick" }
+    ]
+  }
+]

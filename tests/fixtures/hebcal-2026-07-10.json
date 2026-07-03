@@ -1,0 +1,33 @@
+{
+  "title": "Hebcal Tel Aviv July 2026 (fixture)",
+  "location": {
+    "title": "Tel Aviv",
+    "tzid": "Asia/Jerusalem",
+    "latitude": 32.0853,
+    "longitude": 34.7818
+  },
+  "items": [
+    {
+      "title": "Candle lighting: 19:31",
+      "date": "2026-07-10T19:31:00+03:00",
+      "category": "candles",
+      "memo": "Parashat Mattot-Masei"
+    },
+    {
+      "title": "Parashat Mattot-Masei",
+      "date": "2026-07-11",
+      "category": "parashat",
+      "hebrew": "פרשת מטות־מסעי",
+      "leyning": {
+        "torah": "Numbers 30:2-36:13",
+        "haftarah": "Jeremiah 2:4-28, 3:4"
+      },
+      "link": "https://hebcal.com/s/5786i/42"
+    },
+    {
+      "title": "Havdalah: 20:31",
+      "date": "2026-07-11T20:31:00+03:00",
+      "category": "havdalah"
+    }
+  ]
+}

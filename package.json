@@ -1,0 +1,28 @@
+{
+  "name": "shabbat-agent",
+  "version": "0.1.0",
+  "description": "Autonomous scheduling, meal-planning, and coordination system for seamless Shabbat preparation",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test tests/unit/*.test.js",
+    "lint": "node scripts/lint.js",
+    "dry-run": "DRY_RUN=true node src/index.js",
+    "meal-planning": "node src/index.js meal-planning",
+    "prep-reminders": "node src/index.js prep-reminders",
+    "guest-invitations": "node src/index.js guest-invitations",
+    "test:meal-planning": "DRY_RUN=true node src/index.js meal-planning"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/3aruch-dev/Shabbat-Agent.git"
+  },
+  "author": "Baruch",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {}
+}

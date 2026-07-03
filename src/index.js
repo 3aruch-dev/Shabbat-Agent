@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+/**
+ * Shabbat Agent — CLI entry point.
+ *
+ * Usage:
+ *   node src/index.js <workflow> [options]
+ *
+ * Workflows:
+ *   meal-planning       Suggest a menu, build shopping list, notify owner
+ *   prep-reminders      Send due Friday reminders (self-gating window)
+ *   guest-invitations   Invite guests via WhatsApp/SMS
+ *   rsvp                Simulate/handle an inbound RSVP (--from, --body)
+ *   digital-shutdown    [Phase 2 stub] auto-away before candles
+ *   message-queue       [Phase 2 stub] post-Havdalah queue processing
+ *   digest              [Phase 2 stub] Sunday morning digest
+ *   times               Print this week's Shabbat times and exit
+ *
+ * Options:
+ *   --dry-run           Log messages/writes instead of sending (also DRY_RUN=true)
+ *   --guests "A,B"      guest-invitations: invite by name
+ *   --location "..."    guest-invitations: dinner location for the invite
+ *   --guest-count N     meal-planning: number of guests
+ *   --dietary "a,b"     meal-planning: dietary restrictions to honor
+ *   --force <slot>      prep-reminders: send a slot now (noon, T-120, T-30, T-5)
+ *   --from / --body     rsvp: simulate an inbound message
+ */
+import { pathToFileURL } from 'node:url';
+import { buildContext } from './agent.js';
+import { formatTime, formatDate, minutesUntil } from './utils/time-helpers.js';
+import * as mealPlanning from './workflows/meal-planning.js';
+import * as prepReminders from './workflows/prep-reminders.js';
+import * as guestInvitations from './workflows/guest-invitations.js';
+import * as rsvpHandler from './workflows/rsvp-handler.js';
+import * as digitalShutdown from './workflows/digital-shutdown.js';
+import * as messageQueue from './workflows/message-queue.js';
+import * as digestGenerator from './workflows/digest-generator.js';
+
+const WORKFLOWS = {
+  'meal-planning': mealPlanning,
+  'prep-reminders': prepReminders,
+  'guest-invitations': guestInvitations,
+  rsvp: rsvpHandler,
+  'digital-shutdown': digitalShutdown,
+  'message-queue': messageQueue,
+  digest: digestGenerator,
+};
+
+export function parseArgs(argv) {
+  const [workflow, ...rest] = argv;
+  const opts = {};
+  for (let i = 0; i < rest.length; i += 1) {
+    const arg = rest[i];
+    if (!arg.startsWith('--')) continue;
+    const key = arg.slice(2);
+    const next = rest[i + 1];
+    if (next === undefined || next.startsWith('--')) {
+      opts[key] = true;
+    } else {
+      opts[key] = next;
+      i += 1;
+    }
+  }
+  return { workflow, opts };
+}
+
+function printTimes(ctx) {
+  const { times, config } = ctx;
+  const tz = config.location.timezone;
+  console.log(`🕯️  ${times.parsha ? times.parsha.name : 'Shabbat'}`);
+  console.log(`   Candle lighting: ${formatDate(times.candleLighting, tz)} at ${formatTime(times.candleLighting, tz)}`);
+  console.log(`   Havdalah:        ${formatDate(times.havdalah, tz)} at ${formatTime(times.havdalah, tz)}`);
+  if (times.parsha?.torah) console.log(`   Torah:           ${times.parsha.torah}`);
+  const mins = minutesUntil(times.candleLighting, ctx.now);
+  if (mins > 0) console.log(`   (${Math.floor(mins / 60)}h ${mins % 60}m until candle lighting)`);
+}
+
+async function main() {
+  const { workflow, opts } = parseArgs(process.argv.slice(2));
+
+  if (!workflow || workflow === 'help' || opts.help) {
+    console.log('Usage: node src/index.js <workflow> [--dry-run] [options]');
+    console.log(`Workflows: ${[...Object.keys(WORKFLOWS), 'times'].join(', ')}`);
+    process.exit(workflow ? 0 : 1);
+  }
+
+  const dryRun = opts['dry-run'] === true || undefined;
+  const ctx = await buildContext({ dryRun });
+
+  if (ctx.config.dryRun) console.log('── DRY RUN — nothing will be sent ──');
+  printTimes(ctx);
+  console.log('');
+
+  if (workflow === 'times') return;
+
+  const mod = WORKFLOWS[workflow];
+  if (!mod) {
+    console.error(`Unknown workflow "${workflow}". Available: ${Object.keys(WORKFLOWS).join(', ')}`);
+    process.exit(1);
+  }
+
+  await mod.run(ctx, {
+    guestNames: typeof opts.guests === 'string' ? opts.guests.split(',').map((s) => s.trim()) : undefined,
+    location: typeof opts.location === 'string' ? opts.location : undefined,
+    guestCount: opts['guest-count'] ? Number(opts['guest-count']) : undefined,
+    dietary: typeof opts.dietary === 'string' ? opts.dietary.split(',').map((s) => s.trim()) : [],
+    force: typeof opts.force === 'string' ? opts.force : undefined,
+    from: typeof opts.from === 'string' ? opts.from : undefined,
+    body: typeof opts.body === 'string' ? opts.body : undefined,
+  });
+}
+
+// Only run when executed directly (not when imported by tests)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err) => {
+    console.error(`[shabbat-agent] fatal: ${err.message}`);
+    process.exit(1);
+  });
+}

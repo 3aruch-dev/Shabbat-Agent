@@ -1,0 +1,20 @@
+# Post-Shabbat digest — PHASE 2.
+# Manual trigger only until Phase 2 lands; the workflow is a stub.
+# Planned schedule: Sunday 06:00 UTC (09:00 IDT).
+name: Shabbat Digest (Phase 2 stub)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run digest generator (stub)
+        env:
+          DRY_RUN: 'true'
+        run: node src/index.js digest

@@ -1,0 +1,127 @@
+{
+  "$comment": "Notion database schemas for the Shabbat Agent (spec.md §7). Create each database in Notion with these property names/types, then paste the database IDs into .env.",
+  "databases": {
+    "Recipes": {
+      "envVar": "NOTION_DB_RECIPES",
+      "properties": {
+        "Recipe Name": "title",
+        "Category": { "type": "select", "options": ["Appetizer", "Main", "Side", "Dessert", "Bread"] },
+        "Dietary Tags": { "type": "multi_select", "options": ["Vegetarian", "Vegan", "Gluten-Free", "Dairy-Free", "Nut-Free", "Kosher-Meat", "Kosher-Dairy", "Pareve"] },
+        "Prep Time (min)": "number",
+        "Cook Time (min)": "number",
+        "Ingredients": { "type": "rich_text", "$comment": "JSON array [{name, quantity, unit}] or one ingredient per line" },
+        "Instructions": "rich_text",
+        "Yield": "number",
+        "Notes": "rich_text",
+        "URL": "url"
+      }
+    },
+    "Meal Plans": {
+      "envVar": "NOTION_DB_MEAL_PLANS",
+      "properties": {
+        "Week": "title",
+        "Guest Count": "number",
+        "Dietary Restrictions": { "type": "multi_select" },
+        "Shopping List": "rich_text",
+        "Status": { "type": "select", "options": ["Draft", "Finalized", "In Progress", "Complete"] },
+        "Date": "date"
+      }
+    },
+    "Guests": {
+      "envVar": "NOTION_DB_GUESTS",
+      "properties": {
+        "Name": "title",
+        "Contact": "phone_number",
+        "WhatsApp": "phone_number",
+        "SMS": "phone_number",
+        "Preferred Channel": { "type": "select", "options": ["WhatsApp", "SMS", "Email"] },
+        "Dietary Restrictions": { "type": "multi_select" },
+        "Food Allergies": "rich_text",
+        "Invite by default": "checkbox",
+        "Notes": "rich_text"
+      }
+    },
+    "RSVPs": {
+      "envVar": "NOTION_DB_RSVPS",
+      "properties": {
+        "Guest": "title",
+        "Guest Relation": { "type": "relation", "target": "Guests" },
+        "Week": "rich_text",
+        "Status": { "type": "select", "options": ["Invited", "Confirmed", "Declined", "Maybe", "No Response"] },
+        "Dietary Restrictions": { "type": "multi_select" },
+        "Bringing": "rich_text",
+        "Notes": "rich_text"
+      }
+    },
+    "Invitations": {
+      "envVar": "NOTION_DB_INVITATIONS",
+      "properties": {
+        "Week": "title",
+        "Guest List": { "type": "relation", "target": "Guests" },
+        "Invitation Sent?": "checkbox",
+        "Invitation Sent Date": "date"
+      }
+    },
+    "Prep Tasks": {
+      "envVar": "NOTION_DB_PREP_TASKS",
+      "properties": {
+        "Task": "title",
+        "Category": { "type": "select", "options": ["Kitchen", "Household", "Digital", "Personal", "Spiritual", "Social"] },
+        "Anchor Time": { "type": "number", "$comment": "minutes relative to candle lighting, negative = before" },
+        "Duration (min)": "number",
+        "Notes": "rich_text",
+        "Status": { "type": "select", "options": ["Open", "In Progress", "Done"] }
+      }
+    },
+    "Shabbat Times": {
+      "envVar": "NOTION_DB_SHABBAT_TIMES",
+      "properties": {
+        "Week": "title",
+        "Candle Lighting": "date",
+        "Havdalah": "date",
+        "Torah Portion": "rich_text"
+      }
+    },
+    "Torah Portions": {
+      "envVar": "NOTION_DB_TORAH_PORTIONS",
+      "properties": {
+        "Week": "title",
+        "Parsha Name": "rich_text",
+        "Torah Reference": "rich_text",
+        "Theme Summary": "rich_text",
+        "Discussion Prompts": "rich_text",
+        "Source Links": "url"
+      }
+    },
+    "Away Status": {
+      "envVar": "NOTION_DB_AWAY_STATUS",
+      "properties": {
+        "Week": "title",
+        "Away Set?": "checkbox",
+        "Gmail Responder?": "checkbox",
+        "Linear Blocked?": "checkbox",
+        "Back Online Time": "date"
+      }
+    },
+    "Message Queue": {
+      "envVar": "NOTION_DB_MESSAGE_QUEUE",
+      "properties": {
+        "Type": { "type": "select", "options": ["Email", "LinkedIn", "Twitter", "Other"] },
+        "Channel/Recipient": "rich_text",
+        "Content": "rich_text",
+        "Scheduled Send Time": "date",
+        "Status": { "type": "select", "options": ["Draft", "Queued", "Sent", "Failed"] }
+      }
+    },
+    "Digests": {
+      "envVar": "NOTION_DB_DIGESTS",
+      "properties": {
+        "Week": "title",
+        "Emails Received": "number",
+        "Linear Updates": "number",
+        "Urgent Items Flagged?": "checkbox",
+        "Content": "rich_text"
+      }
+    }
+  }
+}

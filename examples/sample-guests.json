@@ -1,0 +1,29 @@
+[
+  {
+    "id": "sample-g1",
+    "name": "Sarah",
+    "whatsapp": "+972500000001",
+    "sms": "+972500000001",
+    "preferredChannel": "WhatsApp",
+    "dietary": ["Vegetarian"],
+    "inviteByDefault": true
+  },
+  {
+    "id": "sample-g2",
+    "name": "David",
+    "whatsapp": "+972500000002",
+    "sms": "+972500000002",
+    "preferredChannel": "WhatsApp",
+    "dietary": [],
+    "inviteByDefault": true
+  },
+  {
+    "id": "sample-g3",
+    "name": "Rivka",
+    "whatsapp": "",
+    "sms": "+972500000003",
+    "preferredChannel": "SMS",
+    "dietary": ["Gluten-Free"],
+    "inviteByDefault": false
+  }
+]

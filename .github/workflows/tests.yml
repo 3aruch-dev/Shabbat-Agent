@@ -1,0 +1,21 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Lint (syntax check)
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Dry-run smoke test (live Hebcal, no sends)
+        run: DRY_RUN=true node src/index.js times

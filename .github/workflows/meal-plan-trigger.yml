@@ -1,0 +1,40 @@
+# Meal planning prompt — Tuesday 10:00 Israel time.
+# GitHub cron is UTC: 07:00 UTC = 10:00 IDT (summer).
+# ⚠️ In winter (IST, UTC+2) this fires at 09:00 local — adjust to
+#    '0 8 * * 2' seasonally, or leave as-is if ±1h is acceptable.
+name: Meal Planning (Tue 10am)
+
+on:
+  schedule:
+    - cron: '0 7 * * 2'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (log only, no sends)'
+        type: boolean
+        default: true
+
+jobs:
+  meal-planning:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run meal planning workflow
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || vars.DRY_RUN || 'true' }}
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
+          TWILIO_WHATSAPP_FROM: ${{ secrets.TWILIO_WHATSAPP_FROM }}
+          TWILIO_SMS_FROM: ${{ secrets.TWILIO_SMS_FROM }}
+          NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
+          NOTION_DB_RECIPES: ${{ secrets.NOTION_DB_RECIPES }}
+          NOTION_DB_MEAL_PLANS: ${{ secrets.NOTION_DB_MEAL_PLANS }}
+          OWNER_WHATSAPP: ${{ secrets.OWNER_WHATSAPP }}
+          OWNER_SMS: ${{ secrets.OWNER_SMS }}
+          LOCATION_TIMEZONE: ${{ vars.LOCATION_TIMEZONE || 'Asia/Jerusalem' }}
+          LOCATION_LAT: ${{ vars.LOCATION_LAT || '32.0853' }}
+          LOCATION_LNG: ${{ vars.LOCATION_LNG || '34.7818' }}
+        run: node src/index.js meal-planning

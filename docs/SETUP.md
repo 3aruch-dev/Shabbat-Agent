@@ -1,0 +1,91 @@
+# Setup guide
+
+Step-by-step setup for Twilio, Notion, and GitHub Actions. Everything runs in **dry-run mode by default** — nothing is sent until you flip `DRY_RUN=false`.
+
+## 0. Prerequisites
+
+- Node.js 18+ (22 recommended)
+- A GitHub account (the repo lives at `3aruch-dev/Shabbat-Agent`)
+- A Notion workspace
+- A Twilio account
+
+## 1. Clone and install
+
+```bash
+git clone https://github.com/3aruch-dev/Shabbat-Agent.git
+cd Shabbat-Agent
+npm install          # no runtime deps — this just sets up scripts
+cp config/.env.example .env
+```
+
+Verify the basics immediately (works with an empty `.env`):
+
+```bash
+node src/index.js times                       # prints this week's Shabbat times
+DRY_RUN=true node src/index.js meal-planning  # full dry-run with sample recipes
+```
+
+## 2. Twilio (WhatsApp + SMS)
+
+1. Sign up at <https://www.twilio.com> and verify your phone number.
+2. Copy the **Account SID** and **Auth Token** from the Console dashboard into `.env` (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`).
+3. **WhatsApp sandbox** (free, good for months of testing): Console → Messaging → Try it out → Send a WhatsApp message. Join the sandbox from your phone by sending the join code to the sandbox number. Set `TWILIO_WHATSAPP_FROM=whatsapp:+14155238886` (the sandbox number). Every guest must also join the sandbox — fine for testing with yourself; production needs an approved WhatsApp Business sender.
+4. **SMS**: buy a number (Console → Phone Numbers → Buy). An Israeli `+972` number or a US number both work for outbound. Set `TWILIO_SMS_FROM`.
+5. Set `OWNER_WHATSAPP` and `OWNER_SMS` to your own number in E.164 format (`+9725...`).
+
+Test:
+
+```bash
+DRY_RUN=true node src/index.js prep-reminders --force noon   # logs the message
+# When ready: set DRY_RUN=false in .env and re-run to actually receive it
+```
+
+## 3. Notion
+
+1. Create an internal integration at <https://www.notion.so/my-integrations> → copy the secret into `NOTION_API_KEY`.
+2. Create the databases described in [`config/notion-schema.json`](../config/notion-schema.json). Property **names and types must match exactly** (e.g. `Recipe Name` as title, `Dietary Tags` as multi-select). Start with just `Recipes`, `Guests`, `Meal Plans`, and `RSVPs` — the rest are Phase 2.
+3. Share each database with your integration (••• menu → Connections → your integration).
+4. Copy each database ID into `.env`. The ID is the 32-char hex segment of the database URL: `notion.so/<workspace>/<DATABASE_ID>?v=...`
+5. Seed recipes: copy entries from [`examples/sample-recipes.json`](../examples/sample-recipes.json). Put the ingredients JSON array in the `Ingredients` rich-text property (or one ingredient per line as plain text).
+
+Until Notion is configured, workflows automatically fall back to the sample JSON files — you can develop end-to-end without it.
+
+## 4. GitHub Actions
+
+1. Push the repo to `github.com/3aruch-dev/Shabbat-Agent`.
+2. Add repository **secrets** (Settings → Secrets and variables → Actions → Secrets): `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `TWILIO_SMS_FROM`, `OWNER_WHATSAPP`, `OWNER_SMS`, `NOTION_API_KEY`, `NOTION_DB_RECIPES`, `NOTION_DB_MEAL_PLANS`.
+3. Add repository **variables** (same page → Variables): `DRY_RUN` = `true` (flip to `false` when you trust it), optionally `LOCATION_TIMEZONE`, `LOCATION_LAT`, `LOCATION_LNG`.
+4. Schedules (GitHub cron is **UTC**; Israel is UTC+3 summer / UTC+2 winter):
+   - `meal-plan-trigger.yml` — Tue 07:00 UTC (10:00 IDT)
+   - `prep-reminders-trigger.yml` — every 15 min Friday 05:00–17:00 UTC; the script self-gates, so only the four real reminder slots fire
+   - `shutdown-trigger.yml`, `digest-trigger.yml` — Phase 2 stubs, manual trigger only
+5. Test manually first: Actions tab → pick a workflow → Run workflow (dry-run defaults to true).
+
+Note: GitHub schedules can start a few minutes late. The 15-minute self-gating window absorbs this for reminders; for the Tuesday prompt, ±10 minutes doesn't matter.
+
+## 5. Inbound RSVPs (webhook)
+
+Guest replies require a public HTTPS endpoint — see [`WEBHOOK-HANDLERS.md`](WEBHOOK-HANDLERS.md). For local testing:
+
+```bash
+node src/webhook-server.js   # listens on :3000
+# then simulate an inbound message without Twilio:
+DRY_RUN=true node src/index.js rsvp --from "+972500000001" --body "Yes! I'm vegetarian"
+```
+
+## 6. Go-live checklist
+
+- [ ] `npm test` and `npm run lint` pass
+- [ ] Dry-run of each workflow looks right (message content, times, timezone)
+- [ ] Twilio numbers verified; you received a real test message
+- [ ] Notion databases shared with the integration; a dry-run logs sensible writes
+- [ ] GitHub secrets set; a manual `workflow_dispatch` run succeeds
+- [ ] Flip `DRY_RUN` repo variable to `false`
+- [ ] After the first autonomous Friday, review Actions logs and Twilio delivery logs
+
+## Security checklist
+
+- `.env` is git-ignored — never commit it. Rotate the Twilio auth token if it ever leaks (quarterly rotation recommended).
+- Webhook endpoint validates `X-Twilio-Signature`; keep `WEBHOOK_PUBLIC_URL` accurate or validation fails.
+- Keep the Notion workspace private; guest dietary data lives there.
+- Don't log message bodies in production beyond what the RSVP handler needs.
