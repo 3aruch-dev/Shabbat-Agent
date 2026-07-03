@@ -76,6 +76,7 @@ export function getConfig(env = process.env) {
       authToken: env.TWILIO_AUTH_TOKEN || '',
       whatsappFrom: env.TWILIO_WHATSAPP_FROM || '',
       smsFrom: env.TWILIO_SMS_FROM || '',
+      contentSidInvite: env.TWILIO_CONTENT_SID_INVITE || '',
     },
     notion: {
       apiKey: env.NOTION_API_KEY || '',

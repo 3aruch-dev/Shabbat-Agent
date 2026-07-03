@@ -64,8 +64,11 @@ export class Messenger {
 
     if (this.dryRun || !this.configured) {
       const mode = this.dryRun ? 'DRY RUN' : 'NOT CONFIGURED';
+      const preview = payload.Body
+        ? payload.Body.split('\n').join('\n  ')
+        : `[template ${payload.ContentSid}] vars=${payload.ContentVariables}`;
       console.log(`[twilio:${mode}] ${payload.From} → ${payload.To}`);
-      console.log(`  ${payload.Body.split('\n').join('\n  ')}`);
+      console.log(`  ${preview}`);
       return { sid: 'DRY_RUN', status: 'logged', dryRun: true };
     }
 
@@ -94,6 +97,26 @@ export class Messenger {
         : `whatsapp:${this.whatsappFrom}`,
       To: to.startsWith('whatsapp:') ? to : `whatsapp:${to}`,
       Body: body,
+    });
+  }
+
+  /**
+   * Send an approved WhatsApp template with interactive buttons
+   * (Twilio Content API). Used for RSVP invitations once the template
+   * is approved; plain-text sends remain the fallback.
+   *
+   * @param {string} to  E.164 number
+   * @param {string} contentSid  approved Content SID (HX…)
+   * @param {Record<string,string>} variables  template variables {"1": "Sarah", …}
+   */
+  async sendWhatsAppTemplate(to, contentSid, variables = {}) {
+    return this.#post({
+      From: this.whatsappFrom.startsWith('whatsapp:')
+        ? this.whatsappFrom
+        : `whatsapp:${this.whatsappFrom}`,
+      To: to.startsWith('whatsapp:') ? to : `whatsapp:${to}`,
+      ContentSid: contentSid,
+      ContentVariables: JSON.stringify(variables),
     });
   }
 

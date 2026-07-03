@@ -58,10 +58,24 @@ export function parseRsvp(body = '') {
  * @param {object} ctx  agent context
  * @param {{From: string, Body: string}} inbound  Twilio webhook params
  */
+/** Interactive-button payloads (Twilio Content API quick replies). */
+const BUTTON_STATUS = {
+  rsvp_yes: 'Confirmed',
+  rsvp_no: 'Declined',
+  rsvp_maybe: 'Maybe',
+};
+
 export async function handleInbound(ctx, inbound) {
   const { config, times, messenger, notion } = ctx;
   const from = (inbound.From || '').replace(/^whatsapp:/, '');
   const parsed = parseRsvp(inbound.Body || '');
+
+  // Fast path: a button tap is authoritative for status; free text in
+  // the same message (dietary notes etc.) still parses above.
+  const buttonStatus =
+    BUTTON_STATUS[inbound.ButtonPayload] ||
+    BUTTON_STATUS[`rsvp_${(inbound.ButtonText || '').replace(/[^a-z]/gi, '').toLowerCase()}`];
+  if (buttonStatus) parsed.status = buttonStatus;
 
   console.log(`[rsvp] ${from}: status=${parsed.status} dietary=[${parsed.dietary}] headcount=${parsed.headcount ?? '-'}`);
 

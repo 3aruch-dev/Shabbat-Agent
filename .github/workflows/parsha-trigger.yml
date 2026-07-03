@@ -1,0 +1,31 @@
+# Weekly parsha summary — Friday 11:00 UTC (14:00 Israel summer time).
+name: Parsha Summary (Friday)
+
+on:
+  schedule:
+    - cron: '0 11 * * 5'
+  workflow_dispatch:
+
+jobs:
+  parsha:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run parsha summary
+        env:
+          DRY_RUN: ${{ vars.DRY_RUN || 'true' }}
+          NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
+          NOTION_DB_TORAH_PORTIONS: ${{ secrets.NOTION_DB_TORAH_PORTIONS }}
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
+          TWILIO_WHATSAPP_FROM: ${{ secrets.TWILIO_WHATSAPP_FROM }}
+          TWILIO_SMS_FROM: ${{ secrets.TWILIO_SMS_FROM }}
+          OWNER_WHATSAPP: ${{ secrets.OWNER_WHATSAPP }}
+          OWNER_SMS: ${{ secrets.OWNER_SMS }}
+          LOCATION_TIMEZONE: ${{ vars.LOCATION_TIMEZONE || 'Asia/Jerusalem' }}
+          LOCATION_LAT: ${{ vars.LOCATION_LAT || '32.0853' }}
+          LOCATION_LNG: ${{ vars.LOCATION_LNG || '34.7818' }}
+        run: node src/index.js parsha

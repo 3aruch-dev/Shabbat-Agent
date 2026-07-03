@@ -32,6 +32,7 @@ DRY_RUN=true node src/index.js meal-planning  # full dry-run with sample recipes
 3. **WhatsApp sandbox** (free, good for months of testing): Console → Messaging → Try it out → Send a WhatsApp message. Join the sandbox from your phone by sending the join code to the sandbox number. Set `TWILIO_WHATSAPP_FROM=whatsapp:+14155238886` (the sandbox number). Every guest must also join the sandbox — fine for testing with yourself; production needs an approved WhatsApp Business sender.
 4. **SMS**: buy a number (Console → Phone Numbers → Buy). An Israeli `+972` number or a US number both work for outbound. Set `TWILIO_SMS_FROM`.
 5. Set `OWNER_WHATSAPP` and `OWNER_SMS` to your own number in E.164 format (`+9725...`).
+6. **Interactive RSVP buttons** (optional, production only): Console → Content Template Builder → create a `twilio/quick-reply` template with body variables `{{1}}`–`{{4}}` (guest name, date, time, location) and three buttons whose IDs are `rsvp_yes`, `rsvp_no`, `rsvp_maybe`. Submit for WhatsApp approval (~1 day), then set `TWILIO_CONTENT_SID_INVITE` to the HX… SID. Invitations automatically use buttons when this is set and fall back to plain text otherwise.
 
 Test:
 

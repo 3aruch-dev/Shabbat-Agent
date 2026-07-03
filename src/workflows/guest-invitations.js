@@ -55,6 +55,7 @@ export async function run(ctx, { guestNames, location } = {}) {
     return { invited: [] };
   }
 
+  const contentSid = config.twilio.contentSidInvite;
   const invited = [];
   for (const guest of invitees) {
     const bodies = guestInvitation({
@@ -64,8 +65,27 @@ export async function run(ctx, { guestNames, location } = {}) {
       time,
       location,
     });
-    // eslint-disable-next-line no-await-in-loop
-    await messenger.sendToContact(guest, bodies);
+    const prefersWhatsApp = (guest.preferredChannel || 'WhatsApp').toLowerCase() !== 'sms';
+    if (contentSid && prefersWhatsApp && guest.whatsapp) {
+      // Approved template with Yes/No/Maybe buttons (falls back to
+      // plain text if the template send fails, e.g. sandbox)
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        await messenger.sendWhatsAppTemplate(guest.whatsapp, contentSid, {
+          1: guest.name,
+          2: date,
+          3: time,
+          4: location || 'our place',
+        });
+      } catch (err) {
+        console.warn(`[guest-invitations] template send failed (${err.message}); using plain text`);
+        // eslint-disable-next-line no-await-in-loop
+        await messenger.sendToContact(guest, bodies);
+      }
+    } else {
+      // eslint-disable-next-line no-await-in-loop
+      await messenger.sendToContact(guest, bodies);
+    }
 
     // Record a pending RSVP row
     // eslint-disable-next-line no-await-in-loop

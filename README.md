@@ -13,11 +13,12 @@ An autonomous scheduling, meal-planning, and coordination system for seamless Sh
 | 🍽️ | **Meal planning** — menu suggestion from recipe DB, dietary filtering, aggregated shopping list | Tue 10:00 | ✅ Phase 1 |
 | 🕯️ | **Prep reminders** — Friday checklist anchored to actual candle-lighting time | Fri 12:00, T-120, T-30, T-5 | ✅ Phase 1 |
 | 👋 | **Guest invitations** — WhatsApp/SMS invites via each guest's preferred channel | Tue / on demand | ✅ Phase 1 |
-| 📬 | **RSVP tracking** — parses free-text replies (English + Hebrew): status, dietary, headcount, contributions | inbound webhook | ✅ Phase 1 |
+| 📬 | **RSVP tracking** — interactive Yes/No/Maybe buttons + free-text parsing (English + Hebrew): status, dietary, headcount | inbound webhook | ✅ (buttons need template approval) |
+| 📊 | **RSVP summary** — confirmed/declined/pending + dietary rollup to the host | Thu 19:00 | ✅ Phase 2 |
 | 🔕 | **Digital shutdown** — Gmail auto-away (set-early), Linear blocking | Fri 12:00 + candles − 2h | ✅ Phase 2 (needs credentials) |
 | 📤 | **Reopen + message queue** — Gmail unset, Linear restore, queued sends | Sat, Havdalah + 15m | ✅ Phase 2 (needs credentials) |
 | 📋 | **Post-Shabbat digest** — unread email + Linear summary, urgency flags | Sun 08:30 | ✅ Phase 2 (needs credentials) |
-| 📖 | **Torah portion** — parsha summary + table discussion prompts (Sefaria) | Fri 14:00 | ⏳ Phase 3 |
+| 📖 | **Torah portion** — theme + table discussion prompts for all 54 parshiot (offline dataset + Sefaria links) | Fri 14:00 | ✅ Phase 3 |
 
 ## Quick start
 

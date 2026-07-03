@@ -34,12 +34,16 @@ import * as rsvpHandler from './workflows/rsvp-handler.js';
 import * as digitalShutdown from './workflows/digital-shutdown.js';
 import * as messageQueue from './workflows/message-queue.js';
 import * as digestGenerator from './workflows/digest-generator.js';
+import * as rsvpSummary from './workflows/rsvp-summary.js';
+import * as parshaSummary from './workflows/parsha-summary.js';
 
 const WORKFLOWS = {
   'meal-planning': mealPlanning,
   'prep-reminders': prepReminders,
   'guest-invitations': guestInvitations,
   rsvp: rsvpHandler,
+  'rsvp-summary': rsvpSummary,
+  parsha: parshaSummary,
   'digital-shutdown': digitalShutdown,
   'message-queue': messageQueue,
   digest: digestGenerator,

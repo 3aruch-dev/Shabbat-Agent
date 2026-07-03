@@ -1,0 +1,26 @@
+# GitHub disables cron schedules on repos with no activity for 60 days.
+# This monthly no-op workflow counts as activity and keeps every
+# schedule alive (PHASE2-DESIGN.md §4).
+name: Keepalive
+
+on:
+  schedule:
+    - cron: '0 6 1 * *' # 1st of each month
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Re-enable all scheduled workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for wf in meal-plan-trigger prep-reminders-trigger shutdown-trigger \
+                    reopen-trigger digest-trigger rsvp-summary-trigger parsha-trigger; do
+            gh workflow enable "$wf.yml" --repo "$GITHUB_REPOSITORY" || true
+          done
+          echo "Schedules refreshed $(date -u)"

@@ -1,0 +1,489 @@
+{
+  "$comment": "Themes and table discussion prompts for all 54 parshiot. Keys are normalized (lowercase, no punctuation/spaces) — see normalizeParshaName() in parsha-summary.js. Hebcal spellings map onto these keys.",
+  "bereshit": {
+    "name": "Bereshit", "hebrew": "בראשית",
+    "theme": "Creation, human freedom, and the first choices. The world begins in order and blessing, and within one generation humans discover both creativity and destructiveness.",
+    "prompts": [
+      "The Torah opens with creation rather than commandments. What does starting with a shared origin story change about everything that follows?",
+      "Adam and Eve hide after eating the fruit. When are we most tempted to hide from responsibility?",
+      "Cain asks: 'Am I my brother's keeper?' What's our honest answer, and how far does it extend?"
+    ]
+  },
+  "noach": {
+    "name": "Noach", "hebrew": "נח",
+    "theme": "The flood, the ark, and starting over. Noach is 'righteous in his generation' — a qualified compliment that invites questions about relative goodness and responsibility for others.",
+    "prompts": [
+      "Noach builds the ark but never argues to save his neighbors, unlike Abraham at Sodom. Is private decency enough?",
+      "The rainbow is a covenant with all humanity, not one people. What obligations feel universal to you?",
+      "The Tower of Babel unites people — and God disperses them. When is unity dangerous?"
+    ]
+  },
+  "lechlecha": {
+    "name": "Lech-Lecha", "hebrew": "לך־לך",
+    "theme": "Avram is called to leave everything familiar for an unnamed destination. The journey of faith begins with departure, not arrival.",
+    "prompts": [
+      "'Go from your land, your birthplace, your father's house' — the list moves inward. Which is hardest to leave?",
+      "Avram is promised blessing but immediately meets famine. How do we hold promises through setbacks?",
+      "What would it take for you to start over somewhere new at 75?"
+    ]
+  },
+  "vayera": {
+    "name": "Vayera", "hebrew": "וירא",
+    "theme": "Hospitality, argument with God, and the binding of Isaac. Abraham welcomes strangers, bargains for Sodom, and faces the hardest test.",
+    "prompts": [
+      "Abraham interrupts a divine visit to welcome three strangers. What does that rank say about hospitality?",
+      "'Shall the Judge of all the earth not do justice?' — Abraham argues with God. When is arguing an act of faith?",
+      "The Akedah: obedience or failure of the earlier Abraham who argued? Which Abraham do we need?"
+    ]
+  },
+  "chayeisara": {
+    "name": "Chayei Sara", "hebrew": "חיי שרה",
+    "theme": "Named for Sarah's life but about what follows death: burying, negotiating, matchmaking. Continuity is built through concrete acts — a grave purchased, a marriage arranged.",
+    "prompts": [
+      "Abraham insists on paying full price for the burial cave. Why does owning that ground matter so much?",
+      "Rebecca is chosen for her kindness to a stranger and his camels. What small tests reveal character?",
+      "Isaac is comforted after his mother's death by love. How do relationships carry us through grief?"
+    ]
+  },
+  "toldot": {
+    "name": "Toldot", "hebrew": "תולדות",
+    "theme": "Twins wrestling from the womb: Jacob and Esau, birthright and blessing, a family fractured by favoritism and deception.",
+    "prompts": [
+      "Esau sells his birthright for soup 'because I am about to die.' What long-term things do we trade for immediate relief?",
+      "Each parent has a favorite son. How does favoritism echo through this family — and families generally?",
+      "Isaac re-digs his father's wells. What have you inherited that needed re-digging to become your own?"
+    ]
+  },
+  "vayetzei": {
+    "name": "Vayetzei", "hebrew": "ויצא",
+    "theme": "Jacob's ladder, twenty years of labor, and being deceived by Laban as he once deceived. Growth happens in exile, through work and family.",
+    "prompts": [
+      "'God was in this place and I did not know it.' Where have you failed to notice holiness until later?",
+      "Jacob the deceiver is deceived with Leah. Does the Torah believe in poetic justice?",
+      "Jacob works seven years that 'seemed like days because of his love.' What makes long labor feel light?"
+    ]
+  },
+  "vayishlach": {
+    "name": "Vayishlach", "hebrew": "וישלח",
+    "theme": "Jacob wrestles with a mysterious being and becomes Israel — 'one who struggles with God.' Then he faces Esau, the brother he wronged.",
+    "prompts": [
+      "The people are named not for arriving but for wrestling. What does it mean that struggle is the identity?",
+      "Jacob prepares for Esau three ways: gifts, prayer, and battle plans. How do you prepare for feared confrontations?",
+      "Esau runs to embrace Jacob. Do people change, or do we change how we see them?"
+    ]
+  },
+  "vayeshev": {
+    "name": "Vayeshev", "hebrew": "וישב",
+    "theme": "Joseph's dreams, the coat, the pit, and Potiphar's house. Arrogance, jealousy, and the long fall that precedes the rise.",
+    "prompts": [
+      "Joseph tells his brothers dreams of ruling over them. When is sharing a dream self-expression, and when is it provocation?",
+      "The brothers sit down to eat while Joseph is in the pit. How do ordinary comforts coexist with cruelty?",
+      "Joseph in Potiphar's house refuses temptation but lands in prison anyway. Is doing right worth it when it costs you?"
+    ]
+  },
+  "miketz": {
+    "name": "Miketz", "hebrew": "מקץ",
+    "theme": "Joseph rises from prison to palace by interpreting Pharaoh's dreams, then tests the brothers who sold him.",
+    "prompts": [
+      "Joseph attributes his gift entirely to God, then is promoted for it. How do humility and ambition coexist?",
+      "Seven fat years, seven lean: Joseph plans across cycles. What are we storing in our own years of plenty?",
+      "Joseph recognizes his brothers; they don't recognize him. Who from your past might not recognize who you've become?"
+    ]
+  },
+  "vayigash": {
+    "name": "Vayigash", "hebrew": "ויגש",
+    "theme": "Judah steps forward to offer himself for Benjamin, and Joseph breaks down and reveals himself. Reconciliation and reframing the past.",
+    "prompts": [
+      "Judah, who proposed selling Joseph, now offers his life for Benjamin. What is real repentance — words or changed behavior when the test repeats?",
+      "'It was not you who sent me here, but God.' Is Joseph's reframe wisdom, generosity, or avoidance?",
+      "Joseph weeps so loudly Egypt hears. What does it cost to keep an identity hidden — and to reveal it?"
+    ]
+  },
+  "vayechi": {
+    "name": "Vayechi", "hebrew": "ויחי",
+    "theme": "Jacob blesses each son distinctly and Genesis closes with forgiveness restated. Endings, legacies, and blessing children as who they are.",
+    "prompts": [
+      "Jacob gives each son a different blessing, not the same one. What does it mean to bless someone as they are?",
+      "After Jacob dies, the brothers fear Joseph's revenge — his forgiveness must be restated. Does forgiveness need renewing?",
+      "Joseph makes them swear to carry his bones out of Egypt. What do you want carried forward after you?"
+    ]
+  },
+  "shemot": {
+    "name": "Shemot", "hebrew": "שמות",
+    "theme": "Slavery, the midwives' defiance, the burning bush. Redemption begins with individuals who refuse to comply — and a reluctant leader.",
+    "prompts": [
+      "Shifra and Puah commit the Torah's first civil disobedience. When is refusal a moral duty?",
+      "Moses argues five times that he's the wrong choice. Is self-doubt a disqualification or a qualification for leadership?",
+      "God's name is 'I will be what I will be.' What does an unfinished, becoming God suggest about us?"
+    ]
+  },
+  "vaera": {
+    "name": "Vaera", "hebrew": "וארא",
+    "theme": "The plagues begin, and Pharaoh's heart hardens — sometimes by his own doing, sometimes by God's. Power, stubbornness, and the anatomy of refusal.",
+    "prompts": [
+      "The Israelites can't hear Moses 'from shortness of breath and hard labor.' How does exhaustion make hope inaudible?",
+      "Pharaoh hardens his own heart before God hardens it for him. Do repeated choices become character, then fate?",
+      "Pharaoh's magicians replicate the first plagues. Why do we explain away evidence that demands we change?"
+    ]
+  },
+  "bo": {
+    "name": "Bo", "hebrew": "בא",
+    "theme": "The final plagues and the first commandments: marking time, telling the story, remembering the exodus before it even ends.",
+    "prompts": [
+      "The first mitzvah is a calendar. Why would owning your own time be the first act of freedom?",
+      "The Torah scripts children's questions about this night. Why build a tradition around inviting questions?",
+      "Israel is told to remember the exodus while still in Egypt. Can you shape a memory while living the event?"
+    ]
+  },
+  "beshalach": {
+    "name": "Beshalach", "hebrew": "בשלח",
+    "theme": "The sea splits, Miriam leads song, manna falls — and the complaining begins immediately. Freedom's first taste is uncertainty.",
+    "prompts": [
+      "The midrash says Nachshon walked into the sea before it split. What's your version of stepping in first?",
+      "Three days after the sea's miracle, the people complain about water. Why doesn't awe last?",
+      "Manna can't be hoarded — enough for each day only. What would it mean to trust like that?"
+    ]
+  },
+  "yitro": {
+    "name": "Yitro", "hebrew": "יתרו",
+    "theme": "A non-Israelite priest teaches Moses to delegate, and then Sinai: the Ten Commandments spoken to everyone at once.",
+    "prompts": [
+      "The parsha of revelation is named for an outsider's practical advice. What have outsiders taught you that insiders couldn't?",
+      "Yitro tells Moses: you'll wear yourself out — share the load. Where are you carrying alone what should be shared?",
+      "The people say 'we will do and we will hear.' Can commitment properly precede full understanding?"
+    ]
+  },
+  "mishpatim": {
+    "name": "Mishpatim", "hebrew": "משפטים",
+    "theme": "From Sinai's thunder to torts and lost oxen. Holiness lives in civil law: damages, loans, honest courts, and the stranger.",
+    "prompts": [
+      "Right after revelation comes property law. Is how we handle money and disputes the real test of religion?",
+      "'Do not oppress the stranger — you were strangers in Egypt' recurs constantly. Why does empathy need reminding?",
+      "If you see your enemy's donkey struggling, you must help. What does obligated kindness to enemies accomplish?"
+    ]
+  },
+  "terumah": {
+    "name": "Terumah", "hebrew": "תרומה",
+    "theme": "Build Me a sanctuary 'and I will dwell among them' — among the people, not in the building. Giving, craftsmanship, and making space for presence.",
+    "prompts": [
+      "Gifts for the Mishkan come from 'everyone whose heart moves them.' What's different about uncoerced giving?",
+      "God dwells 'among them,' not 'in it.' Where does community actually reside?",
+      "Why would an infinite God want a physical home built by human hands at all?"
+    ]
+  },
+  "tetzaveh": {
+    "name": "Tetzaveh", "hebrew": "תצוה",
+    "theme": "Priestly garments, the eternal lamp, and — uniquely — no mention of Moses. Service, symbolism, and stepping back.",
+    "prompts": [
+      "Moses' name is absent from this parsha entirely. When is disappearing from the story an act of leadership?",
+      "Aaron carries the tribes' names on his shoulders and over his heart. What do you carry into your work on behalf of others?",
+      "The lamp must burn continually, tended every evening. Which of your commitments needs daily tending?"
+    ]
+  },
+  "kitisa": {
+    "name": "Ki Tisa", "hebrew": "כי תשא",
+    "theme": "The golden calf: forty days of patience fail, Moses shatters the tablets, then carves new ones. Betrayal, anger, and second chances.",
+    "prompts": [
+      "The people panic when Moses is late and build the calf. What do we grab for when leadership goes quiet?",
+      "Moses breaks the tablets — and tradition says the broken pieces were kept in the Ark. Why keep the broken set?",
+      "Moses asks to see God's glory and is shown 'the back' — you understand only in hindsight. Where has that been true for you?"
+    ]
+  },
+  "vayakhel": {
+    "name": "Vayakhel", "hebrew": "ויקהל",
+    "theme": "After the calf, rebuilding: the whole community brings gifts until told to stop. Shabbat comes first, even before sacred construction.",
+    "prompts": [
+      "The same people who gave gold for the calf now give for the Mishkan. Can generosity redeem a mistake?",
+      "They had to be told to stop donating. When has a community around you overflowed like that?",
+      "Even building the sanctuary halts for Shabbat. What does that priority order teach about work and rest?"
+    ]
+  },
+  "pekudei": {
+    "name": "Pekudei", "hebrew": "פקודי",
+    "theme": "Exodus closes with an audit — Moses accounts for every donation — and the cloud filling the completed Mishkan. Transparency and completion.",
+    "prompts": [
+      "Moses publishes the accounts though no one demanded it. What does voluntary transparency build?",
+      "The work is 'finished' — echoing creation's language. What project completion has felt sacred to you?",
+      "The cloud settles only when the people finish the work. Does presence follow effort, or precede it?"
+    ]
+  },
+  "vayikra": {
+    "name": "Vayikra", "hebrew": "ויקרא",
+    "theme": "The sacrificial system opens with a small aleph and a call. Offerings scaled to means — no one excluded, everyone brings something.",
+    "prompts": [
+      "A poor person's flour offering is called the same 'pleasing aroma' as a bull. What equalizes giving?",
+      "Korban comes from 'to draw near.' What do you give up in order to get close to what matters?",
+      "The book opens with God calling before speaking. What's the difference between being addressed and being called?"
+    ]
+  },
+  "tzav": {
+    "name": "Tzav", "hebrew": "צו",
+    "theme": "The fire on the altar must never go out; priests remove yesterday's ashes each morning. Routine as devotion.",
+    "prompts": [
+      "The day's first sacred act is taking out the ashes. Why dignify the least glamorous task?",
+      "A perpetual fire requires daily wood. Which relationships or practices are you feeding daily — or letting cool?",
+      "The thanksgiving offering must be eaten the same day, forcing you to invite others. Does gratitude require company?"
+    ]
+  },
+  "shmini": {
+    "name": "Shmini", "hebrew": "שמיני",
+    "theme": "The Mishkan's inauguration turns to tragedy: Nadav and Avihu die offering 'strange fire.' Aaron is silent. Then the laws of kosher food.",
+    "prompts": [
+      "Nadav and Avihu die doing something enthusiastic and unbidden. Can zeal be dangerous?",
+      "'And Aaron was silent.' What do you make of his silence — shock, acceptance, protest?",
+      "The food laws make eating deliberate. How do daily constraints shape identity more than rare peak moments?"
+    ]
+  },
+  "tazria": {
+    "name": "Tazria", "hebrew": "תזריע",
+    "theme": "Childbirth, skin afflictions, and the priest's careful diagnosis. Tradition links tzara'at to harmful speech — the body bearing witness to words.",
+    "prompts": [
+      "The priest examines before declaring anyone impure — never rushing. What would careful, unhurried judgment of others look like?",
+      "The rabbis tie this affliction to gossip. Why would speech be treated as contagious disease?",
+      "The afflicted person announces their own status. When has naming your condition honestly helped you heal?"
+    ]
+  },
+  "metzora": {
+    "name": "Metzora", "hebrew": "מצורע",
+    "theme": "Purification and return: the person healed of tzara'at is brought back into the camp through ritual. There is always a way back.",
+    "prompts": [
+      "The ritual of return uses cedar (tall) and hyssop (lowly). Why mix grandeur and humility in repair?",
+      "The priest goes outside the camp to the excluded person. Who goes out to bring people back, and who waits?",
+      "Even houses can be 'afflicted' and rebuilt. Can places hold what happened in them?"
+    ]
+  },
+  "achreimot": {
+    "name": "Achrei Mot", "hebrew": "אחרי מות",
+    "theme": "Yom Kippur's original service: the high priest enters the innermost place, and a scapegoat carries confessions into the wilderness.",
+    "prompts": [
+      "Atonement requires both confronting the innermost (the Holy of Holies) and sending away (the scapegoat). Which is harder?",
+      "The high priest enters alone, once a year. Do you have an innermost place you rarely visit?",
+      "Sins are spoken aloud onto the goat. What does saying failures out loud do that thinking them doesn't?"
+    ]
+  },
+  "kedoshim": {
+    "name": "Kedoshim", "hebrew": "קדושים",
+    "theme": "'Be holy' — addressed to everyone. Holiness spelled out as fair wages, honest scales, leaving harvest for the poor, and loving your neighbor as yourself.",
+    "prompts": [
+      "Holiness here is mostly ethics between people, commanded to the whole community. Is holiness democratic?",
+      "'Do not place a stumbling block before the blind' — the rabbis read it broadly. Where do systems exploit what people can't see?",
+      "'Love your neighbor as yourself' sits among concrete laws. Does love need legislation around it to be real?"
+    ]
+  },
+  "emor": {
+    "name": "Emor", "hebrew": "אמור",
+    "theme": "Priestly standards and the calendar of festivals — sacred time laid out season by season, with the harvest corner left for the poor in the middle.",
+    "prompts": [
+      "The festival calendar interrupts itself to repeat: leave the corner of your field for the poor. Why put charity inside the holidays?",
+      "Festivals make rest and joy obligatory at set times. Does scheduled joy work?",
+      "The Omer counts each day between Pesach and Shavuot. What changes when you count days toward something?"
+    ]
+  },
+  "behar": {
+    "name": "Behar", "hebrew": "בהר",
+    "theme": "Shmita and Yovel: the land rests every seventh year, debts release, ancestral land returns. 'The land is Mine; you are sojourners with Me.'",
+    "prompts": [
+      "Every fiftieth year, land goes back and debts dissolve. What would a built-in economic reset change about how people take risks?",
+      "'The land shall not be sold forever, for the land is Mine.' How would treating ownership as stewardship change your decisions?",
+      "A full year without planting requires radical trust. What's the closest you've come to a real sabbatical?"
+    ]
+  },
+  "bechukotai": {
+    "name": "Bechukotai", "hebrew": "בחקתי",
+    "theme": "Blessings for faithfulness, harrowing curses for abandonment — and even at the bottom, the covenant is not annulled. Leviticus ends with remembering.",
+    "prompts": [
+      "The blessings are collective — rain, peace, security. Can wellbeing ever really be private?",
+      "Even after the worst curses: 'I will not reject them.' What does an unbreakable commitment make possible?",
+      "The curses escalate gradually, with pauses to return. Do we notice escalating warnings, or only catastrophes?"
+    ]
+  },
+  "bamidbar": {
+    "name": "Bamidbar", "hebrew": "במדבר",
+    "theme": "A census in the wilderness: every person counted by name, each tribe positioned around the center. Order as care.",
+    "prompts": [
+      "A census can reduce people to numbers, but here each is counted 'by head,' by name. When does counting honor and when does it diminish?",
+      "Every tribe has a fixed place around the Mishkan. What does it mean to know your place without it being a demotion?",
+      "Torah is given in ownerless wilderness, says the midrash — belonging to no one so it can belong to everyone. What else works that way?"
+    ]
+  },
+  "nasso": {
+    "name": "Nasso", "hebrew": "נשא",
+    "theme": "The longest parsha: the Nazirite vow, the priestly blessing, and twelve tribal leaders bringing identical gifts — each described in full.",
+    "prompts": [
+      "Twelve identical offerings, each listed separately as if unique. Why does the Torah refuse to abbreviate anyone's gift?",
+      "The Nazirite takes on extra restrictions voluntarily. When is taking on more than required admirable, and when is it excess?",
+      "'May God bless you and keep you…' — the same words over everyone. What's the power of a fixed blessing versus a personalized one?"
+    ]
+  },
+  "behaalotcha": {
+    "name": "Beha'alotcha", "hebrew": "בהעלתך",
+    "theme": "The journey begins and complaints follow: the mixed multitude craves meat, Moses despairs, and Miriam speaks against her brother.",
+    "prompts": [
+      "The people remember Egypt's fish as 'free.' How does nostalgia edit out the slavery?",
+      "Moses says: I can't carry this people alone — and God shares the spirit with seventy elders. What can't you carry alone right now?",
+      "When two elders prophesy unauthorized, Joshua objects; Moses answers, 'Would that all God's people were prophets.' Do we welcome or gatekeep others' inspiration?"
+    ]
+  },
+  "shlach": {
+    "name": "Sh'lach", "hebrew": "שלח",
+    "theme": "Twelve scouts see the same land; ten see giants and themselves as grasshoppers, two see possibility. A generation loses the future over a failure of self-perception.",
+    "prompts": [
+      "'We were like grasshoppers in our own eyes, and so we were in theirs.' How does self-image become prophecy?",
+      "Ten experts against two — and the majority is wrong. When should consensus be doubted?",
+      "The people weep over a false report and lose forty years. What false stories have cost you time?"
+    ]
+  },
+  "korach": {
+    "name": "Korach", "hebrew": "קרח",
+    "theme": "A rebellion wrapped in righteous language — 'all the community is holy!' — that masks a grab for status. The earth opens.",
+    "prompts": [
+      "Korach's slogan is technically true and totally self-serving. How do you tell principled dissent from ambition in costume?",
+      "Moses responds to the attack by falling on his face — pausing before power. What's your first move when challenged?",
+      "The rebels' fire-pans are hammered into the altar's covering — the rebellion is memorialized, not erased. Why keep visible reminders of conflict?"
+    ]
+  },
+  "chukat": {
+    "name": "Chukat", "hebrew": "חקת",
+    "theme": "The red heifer's paradox, Miriam's death and the water crisis, and Moses striking the rock — losing the land over one moment of fury.",
+    "prompts": [
+      "Moses is barred from the land for striking instead of speaking. Does one moment fairly outweigh forty years — and does leadership carry a different standard?",
+      "The water vanishes when Miriam dies — the well was hers, says the midrash. Whose quiet sustaining work becomes visible only when they're gone?",
+      "The red heifer purifies the impure and makes the pure impure. Can you accept rules that resist explanation?"
+    ]
+  },
+  "balak": {
+    "name": "Balak", "hebrew": "בלק",
+    "theme": "A king hires a prophet to curse Israel; blessings come out instead — and a donkey sees the angel before the seer does. Perspective, words, and blessing against intention.",
+    "prompts": [
+      "Balaam looks at the same camp Balak wants cursed and says, 'How goodly are your tents.' What changes when you shift the vantage point?",
+      "The donkey sees what the prophet can't. Who plays the honest donkey in your life?",
+      "Balak pays for curses and receives blessings. Do our words ever escape our intentions like that?"
+    ]
+  },
+  "pinchas": {
+    "name": "Pinchas", "hebrew": "פינחס",
+    "theme": "Zealotry rewarded with a 'covenant of peace,' a new census, and the daughters of Tzelophchad successfully arguing for their inheritance.",
+    "prompts": [
+      "Pinchas' violence receives a covenant of peace — perhaps as correction, not reward. Can zeal be redirected?",
+      "Five sisters challenge the inheritance law and win; even Moses must ask God. What does it mean that the law had room to be argued into fairness?",
+      "Moses asks for a successor so the people won't be 'sheep without a shepherd,' and publicly lays hands on Joshua. How should leaders hand over power?"
+    ]
+  },
+  "matot": {
+    "name": "Matot", "hebrew": "מטות",
+    "theme": "Vows must be kept: the sanctity of words. Two tribes ask to settle east of the Jordan and are held to fight alongside their brothers first.",
+    "prompts": [
+      "The parsha opens: a person 'shall not break his word.' What would change if every promise you made were binding?",
+      "Reuben and Gad mention pens for their flocks before towns for their children; Moses reverses the order. What do our priorities reveal in passing?",
+      "'Shall your brothers go to war while you sit here?' When is opting out of shared struggle legitimate?"
+    ]
+  },
+  "masei": {
+    "name": "Masei", "hebrew": "מסעי",
+    "theme": "Forty-two journeys recounted stop by stop, cities of refuge established. The itinerary itself is Torah: every stage mattered.",
+    "prompts": [
+      "The Torah lists every encampment, including the disastrous ones. Why memorialize the whole route and not just the destination?",
+      "Cities of refuge protect the accidental killer from vengeance. How should a society distinguish tragedy from crime?",
+      "Which 'stops' in your own journey seemed pointless at the time but proved formative?"
+    ]
+  },
+  "devarim": {
+    "name": "Devarim", "hebrew": "דברים",
+    "theme": "Moses — who once said 'I am not a man of words' — begins a book of speeches, retelling the journey to a new generation on the edge of the land.",
+    "prompts": [
+      "Moses retells history with differences from the original telling. Is memory a record or an interpretation?",
+      "The tongue-tied shepherd becomes the Torah's great orator. What ability did you grow into that once seemed impossible?",
+      "This generation didn't experience Egypt; Moses says 'you' anyway. How do communities transmit first-person memory?"
+    ]
+  },
+  "vaetchanan": {
+    "name": "Vaetchanan", "hebrew": "ואתחנן",
+    "theme": "Moses pleads to enter the land and is refused; the Shema and the Ten Commandments are retold. Love as commandment, acceptance of limits.",
+    "prompts": [
+      "Moses begs and God says: enough, don't ask again. How do you make peace with a final no?",
+      "'Hear O Israel' — the central declaration is about listening. What's the difference between hearing and listening?",
+      "'These words shall be on your heart' — the Kotzker rebbe says on the heart, so they can fall in when it breaks open. What wisdom only entered you through a crack?"
+    ]
+  },
+  "eikev": {
+    "name": "Eikev", "hebrew": "עקב",
+    "theme": "'Not by bread alone,' the danger of 'my power made this wealth,' and the command to remember the wilderness — prosperity's spiritual risks.",
+    "prompts": [
+      "The warning isn't about hardship but about comfort: 'you will eat, be satisfied, and forget.' Why does success threaten memory?",
+      "'My strength and the might of my hand made me this wealth' — the classic self-made story. What's wrong with it, and what's right?",
+      "The manna taught daily dependence. What daily practice keeps you honest about what you control?"
+    ]
+  },
+  "reeh": {
+    "name": "Re'eh", "hebrew": "ראה",
+    "theme": "'See, I set before you blessing and curse' — choice, one place of worship, laws of tzedakah: open your hand, and give without a grudging heart.",
+    "prompts": [
+      "The parsha begins with 'See' — singular, as if to each person. Why frame moral choice as a matter of vision?",
+      "You must give, and give 'without your heart grieving.' Can generosity of feeling be commanded, or only practiced into existence?",
+      "'The poor will never cease from the land' — realism, not resignation, followed by 'therefore open your hand.' How do you keep giving without utopian hopes?"
+    ]
+  },
+  "shoftim": {
+    "name": "Shoftim", "hebrew": "שופטים",
+    "theme": "'Justice, justice shall you pursue': courts, limited kings who copy the Torah themselves, protected trees in wartime, and rules before battle.",
+    "prompts": [
+      "Why is 'justice' doubled — justice pursued through just means only? Where do good ends tempt bad means?",
+      "The king must write his own Torah scroll and read it all his days, 'so his heart not be lifted above his brothers.' What keeps power humble?",
+      "Even in war, fruit trees may not be cut down. What should stay off-limits in any conflict?"
+    ]
+  },
+  "kiteitzei": {
+    "name": "Ki Teitzei", "hebrew": "כי תצא",
+    "theme": "The densest collection of mitzvot: returning lost property, the mother bird, honest weights, workers paid on time, the runaway slave not returned.",
+    "prompts": [
+      "You may not ignore your neighbor's lost ox — 'you must not hide yourself.' What are the modern ways we hide ourselves?",
+      "The escaped slave must not be returned to his master — a law radical in the ancient world. Which of today's norms will look obviously wrong later?",
+      "Pay the day-laborer before sunset, 'for he sets his life on it.' How do payment terms encode respect or contempt?"
+    ]
+  },
+  "kitavo": {
+    "name": "Ki Tavo", "hebrew": "כי תבוא",
+    "theme": "First fruits with a spoken history — 'my father was a wandering Aramean' — and blessings and curses proclaimed between two mountains.",
+    "prompts": [
+      "Bringing first fruits requires reciting your people's story aloud. Why attach words to giving?",
+      "The declaration starts with wandering and descent, not triumph. Why open a thanksgiving with low points?",
+      "'You have seen all that God did… but God did not give you a heart to know until this day.' Why does understanding lag experience by years?"
+    ]
+  },
+  "nitzavim": {
+    "name": "Nitzavim", "hebrew": "נצבים",
+    "theme": "Everyone stands in the covenant — leaders, children, woodchoppers, and those not yet born. 'It is not in heaven'; choose life.",
+    "prompts": [
+      "The covenant includes 'those who are not here today' — future generations bound by ancestors' commitments. Is that fair? Is it avoidable?",
+      "'It is not in heaven… it is very near to you.' What important thing do you treat as farther away than it really is?",
+      "'Choose life' — stated as if it needs commanding. In what small daily forms does that choice actually appear?"
+    ]
+  },
+  "vayeilech": {
+    "name": "Vayeilech", "hebrew": "וילך",
+    "theme": "Moses at 120: 'I can no longer go out and come in.' Succession to Joshua, the Torah written down and placed beside the Ark, everyone gathered to hear it.",
+    "prompts": [
+      "Moses names his limits publicly and installs his successor with encouragement: 'Be strong and courageous.' What does graceful handover look like?",
+      "Every seventh year the whole nation — men, women, children, strangers — gathers to hear the Torah read. What would a true all-of-us assembly be today?",
+      "Moses writes the Torah down before dying. What do you need to write down rather than trust to memory?"
+    ]
+  },
+  "haazinu": {
+    "name": "Ha'Azinu", "hebrew": "האזינו",
+    "theme": "Moses' farewell as poetry: heaven and earth as witnesses, God as rock, rain, and eagle. When prose won't hold it, sing.",
+    "prompts": [
+      "Moses' last major teaching is a song, commanded to be memorized. What do you carry as lyric that you'd never remember as prose?",
+      "'Remember the days of old; ask your father and he will tell you.' Whom do you actually ask, and what have you never asked them?",
+      "The song predicts failure and return in advance. Does naming the whole cycle upfront make betrayal less final?"
+    ]
+  },
+  "vezothaberakhah": {
+    "name": "Vezot Haberakhah", "hebrew": "וזאת הברכה",
+    "theme": "The Torah's final parsha: Moses blesses each tribe, sees the land from Nevo, and dies with the work unfinished — 'no one knows his burial place.'",
+    "prompts": [
+      "Moses sees the land but doesn't enter. Can a goal seen-but-not-reached still be a life fulfilled?",
+      "His grave is unknown — no shrine, only teaching. What's the difference between a monument and a legacy?",
+      "The Torah ends mid-story and we immediately begin again at Bereshit. Why build a tradition around never being finished?"
+    ]
+  }
+}
