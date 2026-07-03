@@ -50,4 +50,4 @@ Node < 18. Upgrade (`node --version`); CI uses Node 22.
 
 **How do I test a specific Friday?** `fetchShabbatTimes` accepts a `date`; for CLI testing, temporarily hardcode or wait for Phase 3's `--week` flag.
 
-**What about Chag (holidays)?** Hebcal returns holiday candle-lighting items too, but Phase 1 only handles regular Shabbat. Holiday detection is a Phase 3 issue — until then, double-check weeks with Yom Tov manually.
+**What about Chag (holidays)?** Partially handled: the observed window spans the *earliest* candle lighting to the *latest* Havdalah that Hebcal's weekly endpoint returns, so a Chag falling on Thursday/Friday extends the auto-away and reminders correctly (the Thu+Fri cron sweep covers early starts). **Known limitation**: a Yom Tov that begins Saturday night or spans past Saturday (e.g. Shavuot on Sunday) is outside the weekly endpoint's range — the reopen job will fire after Shabbat as usual, so check those few weeks per year manually. Full multi-day chag support would need the Hebcal calendar endpoint (backlog).

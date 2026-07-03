@@ -15,16 +15,30 @@ const HEBCAL_SHABBAT_URL = 'https://www.hebcal.com/shabbat';
  * Exported separately so it can be unit-tested with fixtures.
  */
 export function parseShabbatItems(items = []) {
-  const candles = items.find((i) => i.category === 'candles');
-  const havdalah = items.find((i) => i.category === 'havdalah');
+  // Holiday weeks can carry multiple candles/havdalah items (e.g. Chag
+  // on Friday flowing into Shabbat). The observed window spans the
+  // EARLIEST candle lighting to the LATEST Havdalah — reminders,
+  // auto-away, and the Shabbat guard all anchor correctly that way.
+  const allCandles = items
+    .filter((i) => i.category === 'candles')
+    .map((i) => new Date(i.date))
+    .sort((a, b) => a - b);
+  const allHavdalah = items
+    .filter((i) => i.category === 'havdalah')
+    .map((i) => new Date(i.date))
+    .sort((a, b) => a - b);
+
   const parashat = items.find((i) => i.category === 'parashat');
   const holidays = items
     .filter((i) => i.category === 'holiday')
-    .map((i) => ({ title: i.title, date: i.date, hebrew: i.hebrew }));
+    .map((i) => ({ title: i.title, date: i.date, hebrew: i.hebrew, yomtov: Boolean(i.yomtov) }));
 
   return {
-    candleLighting: candles ? new Date(candles.date) : null,
-    havdalah: havdalah ? new Date(havdalah.date) : null,
+    candleLighting: allCandles[0] || null,
+    havdalah: allHavdalah[allHavdalah.length - 1] || null,
+    allCandles,
+    allHavdalah,
+    isYomTov: holidays.some((h) => h.yomtov),
     parsha: parashat
       ? {
           name: parashat.title,

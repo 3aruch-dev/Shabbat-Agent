@@ -26,6 +26,9 @@
  */
 import { pathToFileURL } from 'node:url';
 import { buildContext } from './agent.js';
+import { getConfig } from './config.js';
+import { fetchShabbatTimes } from './api/hebcal.js';
+import { createMessenger } from './api/twilio.js';
 import { formatTime, formatDate, minutesUntil } from './utils/time-helpers.js';
 import * as mealPlanning from './workflows/meal-planning.js';
 import * as prepReminders from './workflows/prep-reminders.js';
@@ -36,6 +39,7 @@ import * as messageQueue from './workflows/message-queue.js';
 import * as digestGenerator from './workflows/digest-generator.js';
 import * as rsvpSummary from './workflows/rsvp-summary.js';
 import * as parshaSummary from './workflows/parsha-summary.js';
+import * as analytics from './workflows/analytics.js';
 
 const WORKFLOWS = {
   'meal-planning': mealPlanning,
@@ -44,6 +48,7 @@ const WORKFLOWS = {
   rsvp: rsvpHandler,
   'rsvp-summary': rsvpSummary,
   parsha: parshaSummary,
+  analytics,
   'digital-shutdown': digitalShutdown,
   'message-queue': messageQueue,
   digest: digestGenerator,
@@ -78,14 +83,55 @@ function printTimes(ctx) {
   if (mins > 0) console.log(`   (${Math.floor(mins / 60)}h ${mins % 60}m until candle lighting)`);
 }
 
+/**
+ * Failure alert — deliberately independent of buildContext: if Hebcal
+ * itself is down (a likely failure cause), the alert must still go out.
+ * We try to arm the Shabbat guard, but proceed unguarded when we can't;
+ * if the guard blocks the send, GitHub's failure email is the fallback.
+ */
+async function runAlert(opts) {
+  const config = getConfig();
+  if (opts['dry-run'] === true) config.dryRun = true;
+
+  let times = null;
+  try {
+    times = await fetchShabbatTimes({
+      latitude: config.location.latitude,
+      longitude: config.location.longitude,
+      timezone: config.location.timezone,
+      candleLightingMins: config.location.candleLightingMins,
+    });
+  } catch {
+    console.warn('[alert] Hebcal unavailable — sending without the Shabbat guard armed');
+  }
+
+  const msg = `⚠️ Shabbat Agent: ${typeof opts.message === 'string' ? opts.message : 'a scheduled workflow failed'}. Check GitHub Actions logs.`;
+  const messenger = createMessenger(config, times);
+  try {
+    await messenger.sendToContact(
+      { name: config.owner.name, whatsapp: config.owner.whatsapp, sms: config.owner.sms },
+      { whatsapp: msg, sms: msg }
+    );
+    console.log('[alert] sent');
+  } catch (err) {
+    if (/Shabbat guard/.test(err.message)) {
+      console.log('[alert] inside the Shabbat window — alert suppressed (GitHub failure email is the fallback)');
+      return;
+    }
+    throw err;
+  }
+}
+
 async function main() {
   const { workflow, opts } = parseArgs(process.argv.slice(2));
 
   if (!workflow || workflow === 'help' || opts.help) {
     console.log('Usage: node src/index.js <workflow> [--dry-run] [options]');
-    console.log(`Workflows: ${[...Object.keys(WORKFLOWS), 'times'].join(', ')}`);
+    console.log(`Workflows: ${[...Object.keys(WORKFLOWS), 'times', 'alert'].join(', ')}`);
     process.exit(workflow ? 0 : 1);
   }
+
+  if (workflow === 'alert') return runAlert(opts);
 
   const dryRun = opts['dry-run'] === true || undefined;
   const ctx = await buildContext({ dryRun });

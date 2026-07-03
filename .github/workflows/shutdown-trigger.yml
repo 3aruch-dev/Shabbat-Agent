@@ -1,11 +1,12 @@
-# Digital shutdown — Friday, candle lighting − 2h (self-gating).
-# Cron fires every 15 min Friday 05:00–17:00 UTC; each run checks
-# whether candles−120 falls in its window (see prep-reminders pattern).
-name: Digital Shutdown (Friday)
+# Digital shutdown — candle lighting − 2h (self-gating).
+# Cron sweeps Thursday AND Friday: on Erev Chag weeks the observed
+# window can start Thursday evening (earliest candles item). Each run
+# checks whether candles−120 falls in its window; off-weeks are no-ops.
+name: Digital Shutdown (Thu/Fri)
 
 on:
   schedule:
-    - cron: '*/15 5-17 * * 5'
+    - cron: '*/15 5-17 * * 4,5'
   workflow_dispatch:
     inputs:
       force:
@@ -40,3 +41,15 @@ jobs:
           else
             node src/index.js digital-shutdown
           fi
+      - name: Alert on failure
+        if: failure()
+        env:
+          DRY_RUN: ${{ vars.DRY_RUN || 'true' }}
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
+          TWILIO_WHATSAPP_FROM: ${{ secrets.TWILIO_WHATSAPP_FROM }}
+          TWILIO_SMS_FROM: ${{ secrets.TWILIO_SMS_FROM }}
+          OWNER_WHATSAPP: ${{ secrets.OWNER_WHATSAPP }}
+          OWNER_SMS: ${{ secrets.OWNER_SMS }}
+          LOCATION_TIMEZONE: ${{ vars.LOCATION_TIMEZONE || 'Asia/Jerusalem' }}
+        run: node src/index.js alert --message "Digital Shutdown (Thu/Fri) workflow failed (run ${{ github.run_id }})"

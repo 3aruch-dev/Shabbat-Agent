@@ -19,6 +19,8 @@ An autonomous scheduling, meal-planning, and coordination system for seamless Sh
 | 📤 | **Reopen + message queue** — Gmail unset, Linear restore, queued sends | Sat, Havdalah + 15m | ✅ Phase 2 (needs credentials) |
 | 📋 | **Post-Shabbat digest** — unread email + Linear summary, urgency flags | Sun 08:30 | ✅ Phase 2 (needs credentials) |
 | 📖 | **Torah portion** — theme + table discussion prompts for all 54 parshiot (offline dataset + Sefaria links) | Fri 14:00 | ✅ Phase 3 |
+| 📈 | **Hosting analytics** — attendance leaders, response rates, dietary mix | Monthly | ✅ Phase 3 |
+| 🚨 | **Failure alerts** — WhatsApp ping when any scheduled workflow fails (suppressed during Shabbat) | on failure | ✅ Phase 3 |
 
 ## Quick start
 

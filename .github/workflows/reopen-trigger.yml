@@ -46,3 +46,15 @@ jobs:
           else
             node src/index.js message-queue
           fi
+      - name: Alert on failure
+        if: failure()
+        env:
+          DRY_RUN: ${{ vars.DRY_RUN || 'true' }}
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
+          TWILIO_WHATSAPP_FROM: ${{ secrets.TWILIO_WHATSAPP_FROM }}
+          TWILIO_SMS_FROM: ${{ secrets.TWILIO_SMS_FROM }}
+          OWNER_WHATSAPP: ${{ secrets.OWNER_WHATSAPP }}
+          OWNER_SMS: ${{ secrets.OWNER_SMS }}
+          LOCATION_TIMEZONE: ${{ vars.LOCATION_TIMEZONE || 'Asia/Jerusalem' }}
+        run: node src/index.js alert --message "Reopen + Message Queue (Saturday) workflow failed (run ${{ github.run_id }})"

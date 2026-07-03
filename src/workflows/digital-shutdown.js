@@ -29,6 +29,12 @@ export async function run(ctx, { force } = {}) {
   }
 
   const window = shabbatWindow(times);
+  if (times.isYomTov) {
+    console.log(
+      `[digital-shutdown] ⚠️ Chag week (${times.holidays.map((h) => h.title).join(', ')}) — ` +
+        `window ${window.start.toISOString()} → ${window.end.toISOString()}; verify times manually`
+    );
+  }
 
   // 1. Gmail vacation responder — Google enforces the window server-side
   await gmail.setVacation({ start: window.start, end: window.end });

@@ -1,13 +1,14 @@
-# Friday prep reminders — self-gating scheduler.
-# Cron fires every 15 minutes on Friday 05:00–17:00 UTC (08:00–20:00 IDT).
-# Each run computes today's candle-lighting time from Hebcal and sends
-# only reminders whose anchor (12pm local, T-120, T-30, T-5) falls inside
-# its 15-minute window — stateless, no double-sends, DST-proof.
-name: Prep Reminders (Friday)
+# Prep reminders — self-gating scheduler.
+# Cron fires every 15 minutes Thursday+Friday 05:00–17:00 UTC (Thursday
+# covers Erev Chag weeks where candle lighting comes early). Each run
+# computes candle-lighting from Hebcal and sends only reminders whose
+# anchor (12pm local, T-120, T-30, T-5) falls inside its 15-minute
+# window — stateless, no double-sends, DST-proof. Off-weeks: no-ops.
+name: Prep Reminders (Thu/Fri)
 
 on:
   schedule:
-    - cron: '*/15 5-17 * * 5'
+    - cron: '*/15 5-17 * * 4,5'
   workflow_dispatch:
     inputs:
       force_slot:
@@ -46,3 +47,15 @@ jobs:
           else
             node src/index.js prep-reminders
           fi
+      - name: Alert on failure
+        if: failure()
+        env:
+          DRY_RUN: ${{ vars.DRY_RUN || 'true' }}
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
+          TWILIO_WHATSAPP_FROM: ${{ secrets.TWILIO_WHATSAPP_FROM }}
+          TWILIO_SMS_FROM: ${{ secrets.TWILIO_SMS_FROM }}
+          OWNER_WHATSAPP: ${{ secrets.OWNER_WHATSAPP }}
+          OWNER_SMS: ${{ secrets.OWNER_SMS }}
+          LOCATION_TIMEZONE: ${{ vars.LOCATION_TIMEZONE || 'Asia/Jerusalem' }}
+        run: node src/index.js alert --message "Prep Reminders (Thu/Fri) workflow failed (run ${{ github.run_id }})"
