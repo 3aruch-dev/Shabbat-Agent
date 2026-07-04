@@ -43,11 +43,19 @@ DRY_RUN=true node src/index.js prep-reminders --force noon   # logs the message
 
 ## 3. Notion
 
-1. Create an internal integration at <https://www.notion.so/my-integrations> → copy the secret into `NOTION_API_KEY`.
-2. Create the databases described in [`config/notion-schema.json`](../config/notion-schema.json). Property **names and types must match exactly** (e.g. `Recipe Name` as title, `Dietary Tags` as multi-select). Start with just `Recipes`, `Guests`, `Meal Plans`, and `RSVPs` — the rest are Phase 2.
-3. Share each database with your integration (••• menu → Connections → your integration).
-4. Copy each database ID into `.env`. The ID is the 32-char hex segment of the database URL: `notion.so/<workspace>/<DATABASE_ID>?v=...`
-5. Seed recipes: copy entries from [`examples/sample-recipes.json`](../examples/sample-recipes.json). Put the ingredients JSON array in the `Ingredients` rich-text property (or one ingredient per line as plain text).
+> ⚠️ Use your **personal** Notion workspace, not an employer one — this project is deliberately independent of employer tooling.
+
+The whole setup is one command:
+
+1. In your personal workspace, create an integration at <https://www.notion.so/my-integrations> → copy the secret into `NOTION_API_KEY` in `.env`.
+2. Create one empty page (e.g. "Shabbat Agent"), connect the integration to it (••• → Connections), and put its ID (the 32-hex segment of the URL) in `NOTION_PARENT_PAGE_ID` in `.env`.
+3. Run:
+
+```bash
+node scripts/setup-notion.js
+```
+
+It creates all 11 databases with exact property names/types (including relations), seeds the sample recipes, guests, and prep-task templates, and prints the `NOTION_DB_*` lines to paste into `.env`. It refuses to run twice against the same page, so no duplicates.
 
 Until Notion is configured, workflows automatically fall back to the sample JSON files — you can develop end-to-end without it.
 
@@ -83,8 +91,14 @@ node src/index.js issues --done "webhook"                       # complete by ti
 ## 6. GitHub Actions
 
 1. Push the repo to `github.com/3aruch-dev/Shabbat-Agent`.
-2. Add repository **secrets** (Settings → Secrets and variables → Actions → Secrets): `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `TWILIO_SMS_FROM`, `OWNER_WHATSAPP`, `OWNER_SMS`, `NOTION_API_KEY`, `NOTION_DB_RECIPES`, `NOTION_DB_MEAL_PLANS`.
-3. Add repository **variables** (same page → Variables): `DRY_RUN` = `true` (flip to `false` when you trust it), optionally `LOCATION_TIMEZONE`, `LOCATION_LAT`, `LOCATION_LNG`.
+2. Push all secrets and variables in one command (requires `gh auth login`):
+
+```bash
+./scripts/setup-github-secrets.sh
+```
+
+It reads your `.env`, sets every secret the workflows reference, skips empty ones (re-run any time you add credentials), and sets the `DRY_RUN=true` variable. Manual alternative: Settings → Secrets and variables → Actions.
+3. `DRY_RUN` stays `true` until you finish a clean soak week; flip with `gh variable set DRY_RUN --repo 3aruch-dev/Shabbat-Agent --body false`.
 4. Schedules (GitHub cron is **UTC**; Israel is UTC+3 summer / UTC+2 winter):
    - `meal-plan-trigger.yml` — Tue 07:00 UTC (10:00 IDT)
    - `prep-reminders-trigger.yml` — every 15 min Friday 05:00–17:00 UTC; self-gating, only the four real slots fire. The noon slot also sets the Gmail vacation window.
